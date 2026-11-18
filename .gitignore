@@ -1,0 +1,7 @@
+third_party/
+__pycache__/
+*.pyc
+.venv/
+.env
+eval/results/*.raw
+.DS_Store
