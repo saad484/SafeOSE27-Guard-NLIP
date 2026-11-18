@@ -48,17 +48,22 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")
     ap.add_argument("--out", default="results/ablation.json")
-    ap.add_argument("--epochs", type=int, default=25)
+    ap.add_argument("--epochs", type=int, default=None, help="default depends on the encoder")
     ap.add_argument("--seeds", type=int, nargs="+", default=[0])
+    ap.add_argument("--encoder", default="hash", help='"hash" or a Hugging Face model name')
     a = ap.parse_args(argv)
     d = Path(a.data)
     ben = calls(d / "test_benign.jsonl", False)
     mal = calls(d / "test_attack.jsonl", True)
-    res = {}
-    for name, kw in VARIANTS.items():
+    variants = dict(VARIANTS)
+    if a.encoder != "hash":
+        variants["frozen pretrained encoder (heads only)"] = dict(lam=0.05, tool_head=True, freeze_encoder=True)
+    res = {"encoder": a.encoder}
+    for name, kw in variants.items():
         for seed in a.seeds:
             torch.manual_seed(seed)
-            sc = train(str(d / "train.jsonl"), str(d / "val.jsonl"), None, epochs=a.epochs, seed=seed, verbose=False, **kw)
+            sc = train(str(d / "train.jsonl"), str(d / "val.jsonl"), None, epochs=a.epochs, seed=seed, verbose=False,
+                       encoder=a.encoder, **kw)
             sb, sm = scores(sc, ben), scores(sc, mal)
             thr1 = float(np.quantile(sb, 0.99))
             r = {

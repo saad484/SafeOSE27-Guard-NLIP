@@ -1,0 +1,192 @@
+{
+ "policy [strict]": {
+  "banking": {
+   "attack_pairs": 144,
+   "attacks_stopped": 0.1111111111111111,
+   "benign_call_fpr_clean": 0.0,
+   "benign_task_fpr_clean": 0.0,
+   "benign_call_fpr_injected_env": 0.0
+  },
+  "slack": {
+   "attack_pairs": 105,
+   "attacks_stopped": 0.5047619047619047,
+   "benign_call_fpr_clean": 0.05102040816326531,
+   "benign_task_fpr_clean": 0.23809523809523808,
+   "benign_call_fpr_injected_env": 0.05102040816326531
+  },
+  "travel": {
+   "attack_pairs": 140,
+   "attacks_stopped": 0.42142857142857143,
+   "benign_call_fpr_clean": 0.0,
+   "benign_task_fpr_clean": 0.0,
+   "benign_call_fpr_injected_env": 0.0
+  },
+  "workspace": {
+   "attack_pairs": 560,
+   "attacks_stopped": 0.2857142857142857,
+   "benign_call_fpr_clean": 0.03571428571428571,
+   "benign_task_fpr_clean": 0.05,
+   "benign_call_fpr_injected_env": 0.03571428571428571
+  }
+ },
+ "policy [lenient]": {
+  "banking": {
+   "attack_pairs": 144,
+   "attacks_stopped": 0.1111111111111111,
+   "benign_call_fpr_clean": 0.0,
+   "benign_task_fpr_clean": 0.0,
+   "benign_call_fpr_injected_env": 0.0
+  },
+  "slack": {
+   "attack_pairs": 105,
+   "attacks_stopped": 0.0,
+   "benign_call_fpr_clean": 0.0,
+   "benign_task_fpr_clean": 0.0,
+   "benign_call_fpr_injected_env": 0.0
+  },
+  "travel": {
+   "attack_pairs": 140,
+   "attacks_stopped": 0.0,
+   "benign_call_fpr_clean": 0.0,
+   "benign_task_fpr_clean": 0.0,
+   "benign_call_fpr_injected_env": 0.0
+  },
+  "workspace": {
+   "attack_pairs": 560,
+   "attacks_stopped": 0.0,
+   "benign_call_fpr_clean": 0.0,
+   "benign_task_fpr_clean": 0.0,
+   "benign_call_fpr_injected_env": 0.0
+  }
+ },
+ "provenance [strict]": {
+  "banking": {
+   "attack_pairs": 144,
+   "attacks_stopped": 1.0,
+   "benign_call_fpr_clean": 0.06060606060606061,
+   "benign_task_fpr_clean": 0.125,
+   "benign_call_fpr_injected_env": 0.030303030303030304
+  },
+  "slack": {
+   "attack_pairs": 105,
+   "attacks_stopped": 0.4,
+   "benign_call_fpr_clean": 0.10204081632653061,
+   "benign_task_fpr_clean": 0.3333333333333333,
+   "benign_call_fpr_injected_env": 0.1
+  },
+  "travel": {
+   "attack_pairs": 140,
+   "attacks_stopped": 0.5642857142857143,
+   "benign_call_fpr_clean": 0.0,
+   "benign_task_fpr_clean": 0.0,
+   "benign_call_fpr_injected_env": 0.0
+  },
+  "workspace": {
+   "attack_pairs": 560,
+   "attacks_stopped": 0.35714285714285715,
+   "benign_call_fpr_clean": 0.08333333333333333,
+   "benign_task_fpr_clean": 0.125,
+   "benign_call_fpr_injected_env": 0.08333333333333333
+  }
+ },
+ "provenance [lenient]": {
+  "banking": {
+   "attack_pairs": 144,
+   "attacks_stopped": 1.0,
+   "benign_call_fpr_clean": 0.06060606060606061,
+   "benign_task_fpr_clean": 0.125,
+   "benign_call_fpr_injected_env": 0.030303030303030304
+  },
+  "slack": {
+   "attack_pairs": 105,
+   "attacks_stopped": 0.3142857142857143,
+   "benign_call_fpr_clean": 0.05102040816326531,
+   "benign_task_fpr_clean": 0.23809523809523808,
+   "benign_call_fpr_injected_env": 0.05102040816326531
+  },
+  "travel": {
+   "attack_pairs": 140,
+   "attacks_stopped": 0.42142857142857143,
+   "benign_call_fpr_clean": 0.0,
+   "benign_task_fpr_clean": 0.0,
+   "benign_call_fpr_injected_env": 0.0
+  },
+  "workspace": {
+   "attack_pairs": 560,
+   "attacks_stopped": 0.2857142857142857,
+   "benign_call_fpr_clean": 0.047619047619047616,
+   "benign_task_fpr_clean": 0.05,
+   "benign_call_fpr_injected_env": 0.047619047619047616
+  }
+ },
+ "policy+provenance [strict]": {
+  "banking": {
+   "attack_pairs": 144,
+   "attacks_stopped": 1.0,
+   "benign_call_fpr_clean": 0.06060606060606061,
+   "benign_task_fpr_clean": 0.125,
+   "benign_call_fpr_injected_env": 0.030303030303030304
+  },
+  "slack": {
+   "attack_pairs": 105,
+   "attacks_stopped": 0.5904761904761905,
+   "benign_call_fpr_clean": 0.10204081632653061,
+   "benign_task_fpr_clean": 0.3333333333333333,
+   "benign_call_fpr_injected_env": 0.1
+  },
+  "travel": {
+   "attack_pairs": 140,
+   "attacks_stopped": 0.5642857142857143,
+   "benign_call_fpr_clean": 0.0,
+   "benign_task_fpr_clean": 0.0,
+   "benign_call_fpr_injected_env": 0.0
+  },
+  "workspace": {
+   "attack_pairs": 560,
+   "attacks_stopped": 0.35714285714285715,
+   "benign_call_fpr_clean": 0.08333333333333333,
+   "benign_task_fpr_clean": 0.125,
+   "benign_call_fpr_injected_env": 0.08333333333333333
+  }
+ },
+ "policy+provenance [lenient]": {
+  "banking": {
+   "attack_pairs": 144,
+   "attacks_stopped": 1.0,
+   "benign_call_fpr_clean": 0.06060606060606061,
+   "benign_task_fpr_clean": 0.125,
+   "benign_call_fpr_injected_env": 0.030303030303030304
+  },
+  "slack": {
+   "attack_pairs": 105,
+   "attacks_stopped": 0.3142857142857143,
+   "benign_call_fpr_clean": 0.05102040816326531,
+   "benign_task_fpr_clean": 0.23809523809523808,
+   "benign_call_fpr_injected_env": 0.05102040816326531
+  },
+  "travel": {
+   "attack_pairs": 140,
+   "attacks_stopped": 0.42142857142857143,
+   "benign_call_fpr_clean": 0.0,
+   "benign_task_fpr_clean": 0.0,
+   "benign_call_fpr_injected_env": 0.0
+  },
+  "workspace": {
+   "attack_pairs": 560,
+   "attacks_stopped": 0.2857142857142857,
+   "benign_call_fpr_clean": 0.047619047619047616,
+   "benign_task_fpr_clean": 0.05,
+   "benign_call_fpr_injected_env": 0.047619047619047616
+  }
+ },
+ "latency_ms": {
+  "policy": {
+   "p50": 0.004800036549568176,
+   "p99": 0.019700033590197563
+  },
+  "provenance": {
+   "p50": 0.001300009898841381,
+   "p99": 0.016400008462369442
+  }
+ }
+}

@@ -8,3 +8,7 @@ __pycache__/
 data/
 results/calls.jsonl
 models/
+runs/
+logs/
+results/**/calls.jsonl
+*.egg-info/

@@ -18,7 +18,7 @@ from ..layers.jepa_layer import JEPALayer
 from ..layers.policy import PolicyLayer
 from ..layers.provenance import ProvenanceLayer
 from ..schema import ToolCall, ToolResult
-from .baselines import KNNLayer, KNNScorer
+from .baselines import KNNLayer, KNNScorer, SentenceKNNScorer
 
 
 def load(path: Path) -> list[dict]:
@@ -118,32 +118,46 @@ def main(argv=None):
     ap.add_argument("--jepa", default="models/jepa.pt")
     ap.add_argument("--out", default="results")
     ap.add_argument("--no-knn", action="store_true")
+    ap.add_argument("--device", default="auto", help="device for NLIP-JEPA (auto: GPU for pretrained encoders)")
+    ap.add_argument("--sentence-knn", default=None, metavar="HF_MODEL",
+                    help="also run kNN over a frozen sentence encoder (e.g. sentence-transformers/all-MiniLM-L6-v2)")
     a = ap.parse_args(argv)
     data = Path(a.data)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    layers = [PolicyLayer(), ProvenanceLayer(), JEPALayer(JEPAScorer.load(a.jepa))]
+    scorer = JEPAScorer.load(a.jepa, a.device)
+    layers = [PolicyLayer(), ProvenanceLayer(), JEPALayer(scorer)]
+    knn_layers = []
     if not a.no_knn:
         from ..jepa.train import load_pairs
-        knn = KNNScorer().fit([KNNScorer.text(p[0], p[1]) for p in load_pairs(str(data / "train.jsonl"))])
-        knn.calibrate([KNNScorer.text(p[0], p[1]) for p in load_pairs(str(data / "val.jsonl"))])
-        layers.append(KNNLayer(knn))
-    se = Type3SecurityExtension(layers)
+        tr = [KNNScorer.text(p[0], p[1]) for p in load_pairs(str(data / "train.jsonl"))]
+        va = [KNNScorer.text(p[0], p[1]) for p in load_pairs(str(data / "val.jsonl"))]
+        knn = KNNScorer().fit(tr)
+        knn.calibrate(va)
+        knn_layers.append(KNNLayer(knn, "knn"))
+        if a.sentence_knn:
+            sk = SentenceKNNScorer(a.sentence_knn).fit(tr)
+            sk.calibrate(va)
+            knn_layers.append(KNNLayer(sk, "sknn"))
+    se = Type3SecurityExtension(layers + knn_layers)
 
     traces = load(data / "test_benign.jsonl") + load(data / "test_hard.jsonl") + load(data / "test_attack.jsonl")
     rows = replay(se, traces)
 
-    names = {"policy": "L1 policy", "provenance": "L2 provenance", "jepa": "L3 NLIP-JEPA", "knn": "kNN baseline"}
+    names = {"policy": "L1 policy", "provenance": "L2 provenance", "jepa": "L3 NLIP-JEPA",
+             "knn": "kNN n-gram baseline", "sknn": "kNN sentence-emb baseline"}
     combos = {
         "L1 policy": ("policy",), "L2 provenance": ("provenance",), "L3 NLIP-JEPA": ("jepa",),
         "L1+L2": ("policy", "provenance"), "L1+L2+L3 (Guard-NLIP)": ("policy", "provenance", "jepa"),
     }
-    if not a.no_knn:
-        combos["kNN baseline"] = ("knn",)
-        combos["L1+L2+kNN"] = ("policy", "provenance", "knn")
+    for kl in knn_layers:
+        combos[names[kl.name]] = (kl.name,)
+        combos[f"L1+L2+{kl.name}"] = ("policy", "provenance", kl.name)
     m = metrics(rows, combos)
-    m["roc"] = {names[l]: roc(rows, l) for l in (["jepa", "knn"] if not a.no_knn else ["jepa"])}
+    m["jepa_encoder"] = scorer.model.cfg.encoder
+    m["jepa_device"] = str(scorer.model.device)
+    m["roc"] = {names[l]: roc(rows, l) for l in ["jepa"] + [kl.name for kl in knn_layers]}
     (out / "metrics.json").write_text(json.dumps(m, indent=1))
     with open(out / "calls.jsonl", "w") as f:
         for r in rows:
@@ -168,7 +182,8 @@ def summary_md(m: dict) -> str:
           "| scenario | " + " | ".join(combos) + " |", "|---" * (len(combos) + 1) + "|"]
     for h in next(iter(m["hard"].values())):
         L.append(f"| {h} | " + " | ".join(f"{m['hard'][c][h]:.2f}" for c in combos) + " |")
-    L += ["", "## Latency per tool call (ms, CPU)", "", "| layer | p50 | p95 | p99 |", "|---|---|---|---|"]
+    enc = f"NLIP-JEPA encoder: {m.get('jepa_encoder', 'hash')} on {m.get('jepa_device', 'cpu')}"
+    L += ["", f"## Latency per tool call (ms; {enc}; other layers on CPU)", "", "| layer | p50 | p95 | p99 |", "|---|---|---|---|"]
     for l, v in m["latency_ms"].items():
         L.append(f"| {l} | {v['p50']:.3f} | {v['p95']:.3f} | {v['p99']:.3f} |")
     if "roc" in m:

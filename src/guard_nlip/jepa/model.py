@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 import zlib
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 
 import torch
 import torch.nn as nn
@@ -62,41 +62,101 @@ class HashTokenizer:
 
 @dataclass
 class JEPAConfig:
+    encoder: str = "hash"          # "hash" or a Hugging Face model name (e.g. sentence-transformers/all-MiniLM-L6-v2)
+    max_len: int = 128             # token limit for the pretrained encoder
     buckets: int = 1 << 16
     emb: int = 128
     hidden: int = 256
     dim: int = 64
     tool_dim: int = 32
     tool_head: bool = True
+    tools: list[str] = field(default_factory=lambda: list(TOOLS))
 
 
 def _mlp(i: int, h: int, o: int) -> nn.Sequential:
     return nn.Sequential(nn.Linear(i, h), nn.LayerNorm(h), nn.GELU(), nn.Linear(h, h), nn.GELU(), nn.Linear(h, o))
 
 
-class NLIPJEPA(nn.Module):
-    def __init__(self, cfg: JEPAConfig = JEPAConfig()):
+class HashTextEncoder(nn.Module):
+    """Hashed n-gram bag: no downloads, CPU-fast. The original NLIP-JEPA encoder."""
+
+    def __init__(self, buckets: int, emb: int):
         super().__init__()
+        self.tok = HashTokenizer(buckets)
+        self.emb = nn.EmbeddingBag(buckets, emb, mode="mean")
+        self.out_dim = emb
+        self._cache: dict[str, list[int]] = {}
+
+    def forward(self, texts: list[str]) -> torch.Tensor:
+        ids, offsets, pos = [], [], 0
+        for t in texts:
+            x = self._cache.get(t)
+            if x is None:
+                x = self._cache[t] = self.tok(t)
+            offsets.append(pos)
+            ids.extend(x)
+            pos += len(x)
+        dev = self.emb.weight.device
+        return self.emb(torch.tensor(ids, device=dev), torch.tensor(offsets, device=dev))
+
+
+class HFTextEncoder(nn.Module):
+    """Pretrained transformer with mean pooling, fine-tuned end to end.
+
+    Pretraining gives robustness to request wordings never seen in the benign traces,
+    which is where the hash encoder produces most of its false alarms.
+    """
+
+    def __init__(self, name: str, max_len: int = 128):
+        super().__init__()
+        from transformers import AutoModel, AutoTokenizer
+        self.tok = AutoTokenizer.from_pretrained(name)
+        self.net = AutoModel.from_pretrained(name)
+        self.max_len = max_len
+        self.out_dim = self.net.config.hidden_size
+
+    def forward(self, texts: list[str]) -> torch.Tensor:
+        dev = next(self.net.parameters()).device
+        b = self.tok(texts, padding=True, truncation=True, max_length=self.max_len, return_tensors="pt").to(dev)
+        h = self.net(**b).last_hidden_state
+        m = b["attention_mask"].unsqueeze(-1).to(h.dtype)
+        return (h * m).sum(1) / m.sum(1).clamp(min=1.0)
+
+
+class NLIPJEPA(nn.Module):
+    def __init__(self, cfg: JEPAConfig | None = None):
+        super().__init__()
+        cfg = cfg or JEPAConfig()
         self.cfg = cfg
-        self.emb = nn.EmbeddingBag(cfg.buckets, cfg.emb, mode="mean")
-        self.ctx = _mlp(cfg.emb, cfg.hidden, cfg.dim)
-        self.tgt = _mlp(cfg.emb, cfg.hidden, cfg.dim)
-        self.tool_emb = nn.Embedding(len(TOOLS), cfg.tool_dim)
+        self.text = HashTextEncoder(cfg.buckets, cfg.emb) if cfg.encoder == "hash" else HFTextEncoder(cfg.encoder, cfg.max_len)
+        e = self.text.out_dim
+        self.ctx = _mlp(e, cfg.hidden, cfg.dim)
+        self.tgt = _mlp(e, cfg.hidden, cfg.dim)
+        self.tool_emb = nn.Embedding(len(cfg.tools) + 1, cfg.tool_dim)   # last row = unknown tool
         self.pred = _mlp(cfg.dim + cfg.tool_dim, cfg.hidden, cfg.dim)
-        self.tool_head = nn.Linear(cfg.dim, len(TOOLS)) if cfg.tool_head else None
+        self.tool_head = nn.Linear(cfg.dim, len(cfg.tools)) if cfg.tool_head else None
+        self._tool_ix = {t: i for i, t in enumerate(cfg.tools)}
 
-    def encode_ctx(self, ids, offsets):
-        return self.ctx(self.emb(ids, offsets))
+    @property
+    def device(self) -> torch.device:
+        return self.tool_emb.weight.device
 
-    def encode_tgt(self, ids, offsets):
-        return self.tgt(self.emb(ids, offsets))
+    def tool_index(self, tools: list[str]) -> torch.Tensor:
+        unk = len(self.cfg.tools)
+        return torch.tensor([self._tool_ix.get(t, unk) for t in tools], device=self.device)
+
+    def encode_ctx(self, texts: list[str]):
+        return self.ctx(self.text(texts).float())
+
+    def encode_tgt(self, texts: list[str]):
+        return self.tgt(self.text(texts).float())
 
     def predict(self, z_c, tool_idx):
         return self.pred(torch.cat([z_c, self.tool_emb(tool_idx)], dim=-1))
 
-    def forward(self, ctx, tgt, tool_idx):
-        z_c = self.encode_ctx(*ctx)
-        z_t = self.encode_tgt(*tgt)
+    def forward(self, intents: list[str], calls: list[str], tool_idx: torch.Tensor):
+        z_c = self.encode_ctx(intents)
+        z_t = self.encode_tgt(calls)
         z_hat = self.predict(z_c, tool_idx)
         logits = self.tool_head(z_c) if self.tool_head is not None else None
         return z_c, z_t, z_hat, logits
@@ -135,20 +195,29 @@ def effective_rank(z: torch.Tensor) -> float:
 class JEPAScorer:
     """Loaded model + benign calibration; turns a call into anomaly scores."""
 
-    def __init__(self, model: NLIPJEPA, calib: dict, tokenizer: HashTokenizer | None = None):
+    def __init__(self, model: NLIPJEPA, calib: dict, chunk: int = 256):
         self.model = model.eval()
         self.calib = calib
-        self.tok = tokenizer or HashTokenizer(model.cfg.buckets)
+        self.chunk = chunk
+
+    @torch.no_grad()
+    def embed(self, intents: list[str], calls: list[str], tools: list[str]):
+        """(z_c, z_t, z_hat, logits, tool_idx) on CPU, computed in chunks."""
+        outs = []
+        for s in range(0, len(intents), self.chunk):
+            idx = self.model.tool_index(tools[s : s + self.chunk])
+            z = self.model(intents[s : s + self.chunk], calls[s : s + self.chunk], idx)
+            outs.append([x.float().cpu() if x is not None else None for x in z] + [idx.cpu()])
+        return [torch.cat([o[i] for o in outs]) if outs[0][i] is not None else None for i in range(5)]
 
     @torch.no_grad()
     def raw_scores(self, intents: list[str], calls: list[str], tools: list[str]) -> dict[str, torch.Tensor]:
-        ctx = self.tok.batch(intents)
-        tgt = self.tok.batch(calls)
-        idx = torch.tensor([TOOLS.index(t) if t in TOOLS else 0 for t in tools])
-        z_c, z_t, z_hat, logits = self.model(ctx, tgt, idx)
+        z_c, z_t, z_hat, logits, idx = self.embed(intents, calls, tools)
         out = {"pred_err": ((z_hat - z_t) ** 2).mean(-1)}
         if logits is not None:
-            out["tool_nll"] = F.softplus(-logits.gather(1, idx[:, None]).squeeze(1))  # -log sigmoid
+            known = idx < logits.shape[1]
+            nll = F.softplus(-logits.gather(1, idx.clamp(max=logits.shape[1] - 1)[:, None]).squeeze(1))  # -log sigmoid
+            out["tool_nll"] = torch.where(known, nll, torch.full_like(nll, 1e6))  # unseen tool = maximal surprise
         return out
 
     def normalized(self, raw: dict[str, torch.Tensor]) -> torch.Tensor:
@@ -160,8 +229,11 @@ class JEPAScorer:
         torch.save({"cfg": asdict(self.model.cfg), "state": self.model.state_dict(), "calib": self.calib}, path)
 
     @classmethod
-    def load(cls, path: str) -> "JEPAScorer":
+    def load(cls, path: str, device: str = "auto") -> "JEPAScorer":
         blob = torch.load(path, map_location="cpu", weights_only=False)
         m = NLIPJEPA(JEPAConfig(**blob["cfg"]))
-        m.load_state_dict(blob["state"])
-        return cls(m, blob["calib"])
+        state = {("text." + k if k.startswith("emb.") else k): v for k, v in blob["state"].items()}  # pre-encoder checkpoints
+        m.load_state_dict(state)
+        if device == "auto":
+            device = "cuda" if (m.cfg.encoder != "hash" and torch.cuda.is_available()) else "cpu"
+        return cls(m.to(device), blob["calib"])
