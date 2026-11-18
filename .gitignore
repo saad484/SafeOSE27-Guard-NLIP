@@ -3,5 +3,8 @@ __pycache__/
 *.pyc
 .venv/
 .env
-eval/results/*.raw
 .DS_Store
+.pytest_cache/
+data/
+results/calls.jsonl
+models/

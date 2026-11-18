@@ -1,0 +1,46 @@
+{
+ "NLIP-JEPA (pred + SIGReg + tool head)": [
+  {
+   "auc": 0.88625,
+   "detect_at_calibrated": 0.7518518518518519,
+   "fpr_at_calibrated": 0.06375,
+   "detect_at_fpr1_oracle": 0.6388888888888888,
+   "eff_rank_tgt": 27.37845230102539,
+   "eff_rank_ctx": 44.695247650146484,
+   "std_tgt": 0.893134593963623
+  }
+ ],
+ "pred + SIGReg (no tool head)": [
+  {
+   "auc": 0.7737239583333333,
+   "detect_at_calibrated": 0.28703703703703703,
+   "fpr_at_calibrated": 0.014375,
+   "detect_at_fpr1_oracle": 0.2388888888888889,
+   "eff_rank_tgt": 28.221256256103516,
+   "eff_rank_ctx": 45.92759704589844,
+   "std_tgt": 0.8869526386260986
+  }
+ ],
+ "pred + tool head (no SIGReg)": [
+  {
+   "auc": 0.9109207175925926,
+   "detect_at_calibrated": 0.7351851851851852,
+   "fpr_at_calibrated": 0.065625,
+   "detect_at_fpr1_oracle": 0.6370370370370371,
+   "eff_rank_tgt": 45.31241226196289,
+   "eff_rank_ctx": 6.234665870666504,
+   "std_tgt": 0.004760242998600006
+  }
+ ],
+ "pred only (no SIGReg, no tool head)": [
+  {
+   "auc": 0.8840839120370371,
+   "detect_at_calibrated": 0.3712962962962963,
+   "fpr_at_calibrated": 0.0025,
+   "detect_at_fpr1_oracle": 0.4009259259259259,
+   "eff_rank_tgt": 39.78126525878906,
+   "eff_rank_ctx": 47.323184967041016,
+   "std_tgt": 0.006660566199570894
+  }
+ ]
+}

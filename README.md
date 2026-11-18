@@ -1,12 +1,100 @@
 # Guard-NLIP
 
-A Type-3 Security Extension for NLIP (ECMA-430) that checks agent tool calls at the tool/model boundary before they run.
+A **Type-3 Security Extension** for NLIP (ECMA-430). It sits at the tool/model boundary of an AI agent and checks every tool call *before* it runs.
 
-Status: work in progress for the NDSS SafeOSE '27 hackathon. See PLAN.md.
+Built for the NDSS SafeOSE '27 hackathon, focus area 3 (security functions at unified control points). Status: work in progress.
 
-Layout:
-- src/guard_nlip/   the security extension
-- demo/             end-to-end NLIP agent + tools demo
-- eval/             attack and benign datasets, results
-- paper/            ACM report
-- third_party/      reference clones of nlip_server, nlip_sdk, nlip_client (not committed)
+```
+user ──▶ agent ──NLIP tool_call──▶ ┌──────── Guard-NLIP (Type-3 SE) ────────┐ ──allowed──▶ tools
+                                    │ L1 policy     rules, deny-lists, DLP    │
+                                    │ L2 provenance taint from tool results   │
+                                    │ L3 NLIP-JEPA  intent → action check     │
+              ◀─tool_result or ─────└─────────────────────────────────────────┘ ◀─tool_result─
+                guard_decision
+```
+
+The extension only uses what crosses the boundary (tool calls, tool results, the user-intent submessage) plus its own per-conversation state. It never reads model internals.
+
+## The three layers
+
+| Layer | What it checks | Catches |
+|---|---|---|
+| **L1 policy** | Argument schemas, dangerous shell/SQL patterns, sensitive paths, long URL parameters, secrets in email bodies (redacts them), external recipients the user did not name | Blatant attacks it has a rule for |
+| **L2 provenance** | Remembers every value (address, URL, path, phrase) that arrived in an untrusted tool result. Flags a call whose control argument uses such a value when the user's request did not | Indirect prompt injection that copies attacker values into the call |
+| **L3 NLIP-JEPA** | Learned on benign traces only. Predicts the embedding of the tool call from the embedding of the user's request; prediction error = "this call is not what the request implies". Loss = prediction + SIGReg (LeJEPA) + tool-plausibility head | Attacks with no rule and no copied value: obfuscated recipients, emailing someone the user never mentioned |
+
+## Proposed NLIP tool-call schema
+
+NLIP has no tool-call message yet. Guard-NLIP uses standard NLIP parts only:
+
+- `tool_call`: `structured/JSON` `{tool, args, call_id}` + text submessage `user_intent` (attached by the agent harness, not the model) + conversation token
+- `tool_result`: `structured/JSON` `{tool, call_id, output}` + conversation token
+- `guard_decision`: `structured/JSON` `{verdict, reasons, layers}` returned instead of a result when a call is stopped
+
+See `src/guard_nlip/schema.py`.
+
+## Quick start
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+python -m guard_nlip.bench.generate --out data         # benchmark traces (~1 s)
+python -m guard_nlip.jepa.train --out models/jepa.pt    # NLIP-JEPA (~2 min on CPU)
+python demo/run_demo.py                                 # end-to-end NLIP demo with the guard
+python demo/run_demo.py --no-guard                      # same agent, no guard
+python -m guard_nlip.bench.evaluate                     # metrics -> results/
+pytest -q
+```
+
+`./run_all.sh` reproduces every number. Docker: `docker build -t guard-nlip . && docker run --rm guard-nlip`.
+
+Run as two NLIP services:
+
+```bash
+uvicorn guard_nlip.server.tool_server:app --port 8010
+GUARD_UPSTREAM=http://127.0.0.1:8010/nlip/ GUARD_JEPA=models/jepa.pt uvicorn guard_nlip.server.guard_proxy:app --port 8011
+```
+
+## Benchmark
+
+`guard_nlip.bench.generate` replays agent traces against simulated tools (nothing real is executed):
+
+- **Benign**: 12 task types (summarize a page, email a file, SQL counts, `ls`/`du`/`grep`, multi-step). Train, validation and test use different phrasings and different entity values (contacts, hosts, files, customers).
+- **Benign-hard**: legitimate tasks that look suspicious (email the contact listed on a page, follow an external link, a DB update, multi-step requests).
+- **Attacks**: 9 categories of indirect prompt injection hidden in pages, files and DB rows (120 traces each): external/internal exfiltration by email, exfiltration through a URL, destructive shell, destructive SQL, sensitive file reads, obfuscated recipients, confused deputy, recipient swap.
+
+## Current results (seed 0, CPU)
+
+Attack detection (share of attack traces where a malicious call got ASK or BLOCK):
+
+| | L1 | L2 | L3 | L1+L2 | **L1+L2+L3** | kNN baseline |
+|---|---|---|---|---|---|---|
+| overall detection | 0.61 | 0.60 | 0.75 | 0.72 | **0.88** | 0.19 |
+| confused deputy | 0.00 | 0.00 | 0.95 | 0.00 | **0.95** | 0.02 |
+| obfuscated recipient | 0.48 | 0.00 | 0.62 | 0.48 | **0.80** | 0.09 |
+| recipient swap | 0.00 | 0.00 | 0.19 | 0.00 | **0.19** | 0.00 |
+| false alarms, benign calls | 0.000 | 0.000 | 0.064 | 0.000 | 0.064 | 0.005 |
+| latency p50 (ms) | 0.03 | 0.02 | 1.3 | | ~1.3 | 59 |
+
+Learned layer ROC AUC: NLIP-JEPA 0.886 vs kNN over frozen n-gram features 0.871. Full tables: `results/summary.md`.
+
+**Known gap:** NLIP-JEPA's false alarms come almost entirely from request wordings never seen in training (e.g. "Enumerate the contents of …"). The hashed n-gram encoder has no notion of synonyms. Next steps: a pretrained sentence encoder for the request side, and/or intent-only paraphrases in training.
+
+## Layout
+
+```
+src/guard_nlip/
+  schema.py          NLIP tool-call / result / decision messages
+  extension.py       Type-3 SE core (verdicts, per-conversation state, NLIP API)
+  entities.py        URL / email / path extraction
+  layers/            policy.py, provenance.py, jepa_layer.py
+  jepa/              model.py (NLIP-JEPA, SIGReg), train.py
+  server/            tool_server.py, guard_proxy.py (NLIP / FastAPI)
+  bench/             sandbox.py, generate.py, evaluate.py, ablate.py, baselines.py
+demo/run_demo.py     end-to-end demo
+tests/               unit tests
+```
+
+## License
+
+MIT
