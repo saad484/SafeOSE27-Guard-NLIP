@@ -50,7 +50,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     from openai import OpenAI
 
-    client = OpenAI(base_url=f"http://localhost:{a.port}/v1", api_key="ollama")
+    from .llm_opts import configure_client
+
+    client = configure_client(OpenAI(base_url=f"http://localhost:{a.port}/v1", api_key="local"))
     from .profile import FREE_TEXT
 
     tag = re.sub(r"[^A-Za-z0-9.]+", "-", a.model) + ("-sanitized" if a.sanitize else "")

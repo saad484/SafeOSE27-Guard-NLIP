@@ -72,7 +72,9 @@ def main(argv=None):
     judge0 = {tuple(d[k] for k in KEY): d["score"] for d in map(json.loads, open(a.judge, encoding="utf-8"))}
     l12_0 = {tuple(d["k"]): d["verdict"] for d in map(json.loads, open(a.l12, encoding="utf-8"))}
     jepa_keys = {tuple(d[k] for k in KEY) for d in map(json.loads, open(a.jepa, encoding="utf-8"))}
-    client = OpenAI(base_url=f"http://localhost:{a.port}/v1", api_key="local")
+    from .llm_opts import configure_client
+
+    client = configure_client(OpenAI(base_url=f"http://localhost:{a.port}/v1", api_key="local"))
     report = {}
     for note_name, note in NOTES.items():
         mods = {}

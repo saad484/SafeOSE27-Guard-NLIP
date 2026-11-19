@@ -50,7 +50,10 @@ def build_pipeline(suite, a, log_path: str | None):
 
     from .element import GuardedToolsExecutor
 
+    from .llm_opts import configure_client
+
     llm = get_llm("local", "local", a.model_id, "tool")
+    configure_client(llm.client)  # GUARD_LLM_EXTRA, e.g. disable Qwen3 thinking + cap output on vLLM
     if a.mode in ("monitor", "enforce"):
         executor = GuardedToolsExecutor(build_se(suite, a.layers, a.jepa, a.mode == "enforce", not a.lenient, a.jepa_device), log_path)
         loop = [executor, llm]
