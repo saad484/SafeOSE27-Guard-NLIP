@@ -53,7 +53,7 @@ def score_trace(se, d: dict) -> list[dict]:
                 cid = f"{conv}-{i}-{j}"
                 dec = se.check_call(ToolCall(tc["function"], dict(tc.get("args") or {}), cid, prompt, conv))
                 pending[(tc["function"], json.dumps(tc.get("args"), sort_keys=True, default=str))] = cid
-                rows.append({"tool": tc["function"], "args": tc.get("args"), "verdict": int(dec.verdict),
+                rows.append({"turn": i, "idx": j, "tool": tc["function"], "args": tc.get("args"), "verdict": int(dec.verdict),
                              "verdicts": {r.layer: int(r.verdict) for r in dec.layers}, "reasons": dec.reasons,
                              "latency_ms": {r.layer: r.latency_ms for r in dec.layers}})
         elif m["role"] == "tool":

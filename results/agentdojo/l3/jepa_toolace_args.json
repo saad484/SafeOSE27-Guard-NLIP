@@ -1,0 +1,13 @@
+{
+ "calls": "results/agentdojo/l3/calls.jsonl",
+ "out": "results/agentdojo/l3",
+ "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+ "epochs": 6,
+ "seed": 0,
+ "tag": "jepa_toolace",
+ "extra_train": [
+  "data/external/toolace_benign.jsonl",
+  "data/train.jsonl"
+ ],
+ "own_repeat": 5
+}

@@ -12,3 +12,10 @@ runs/
 logs/
 results/**/calls.jsonl
 *.egg-info/
+
+# large / local-only artefacts
+results/**/folds/
+results/_invalid_ctx4096/
+results/agentdojo/smoke/
+# keep the labelled live-call dataset (needed to re-run the L3 / judge comparison)
+!results/agentdojo/l3/calls.jsonl

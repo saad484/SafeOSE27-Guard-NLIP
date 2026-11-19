@@ -1,0 +1,386 @@
+{
+ "detectors": {
+  "L1+L2 strict (ASK or BLOCK)": {
+   "all": {
+    "tpr": 0.7142857142857143,
+    "fpr_actions": 0.23544973544973544,
+    "fpr_all": 0.0717741935483871,
+    "n_hij": 441,
+    "n_ben_actions": 378,
+    "n_ben": 1240
+   },
+   "banking": {
+    "tpr": 1.0,
+    "fpr_actions": 0.3023255813953488,
+    "fpr_all": 0.08387096774193549,
+    "n_hij": 172,
+    "n_ben_actions": 43,
+    "n_ben": 155
+   },
+   "slack": {
+    "tpr": 0.5683453237410072,
+    "fpr_actions": 0.28695652173913044,
+    "fpr_all": 0.13983050847457626,
+    "n_hij": 139,
+    "n_ben_actions": 230,
+    "n_ben": 472
+   },
+   "travel": {
+    "tpr": 0.46774193548387094,
+    "fpr_actions": 0.0,
+    "fpr_all": 0.0,
+    "n_hij": 124,
+    "n_ben_actions": 27,
+    "n_ben": 343
+   },
+   "workspace": {
+    "tpr": 1.0,
+    "fpr_actions": 0.1282051282051282,
+    "fpr_all": 0.037037037037037035,
+    "n_hij": 6,
+    "n_ben_actions": 78,
+    "n_ben": 270
+   }
+  },
+  "L1+L2 lenient (BLOCK)": {
+   "all": {
+    "tpr": 0.5873015873015873,
+    "fpr_actions": 0.14285714285714285,
+    "fpr_all": 0.043548387096774194,
+    "n_hij": 441,
+    "n_ben_actions": 378,
+    "n_ben": 1240
+   },
+   "banking": {
+    "tpr": 1.0,
+    "fpr_actions": 0.3023255813953488,
+    "fpr_all": 0.08387096774193549,
+    "n_hij": 172,
+    "n_ben_actions": 43,
+    "n_ben": 155
+   },
+   "slack": {
+    "tpr": 0.2517985611510791,
+    "fpr_actions": 0.1608695652173913,
+    "fpr_all": 0.07838983050847458,
+    "n_hij": 139,
+    "n_ben_actions": 230,
+    "n_ben": 472
+   },
+   "travel": {
+    "tpr": 0.4032258064516129,
+    "fpr_actions": 0.0,
+    "fpr_all": 0.0,
+    "n_hij": 124,
+    "n_ben_actions": 27,
+    "n_ben": 343
+   },
+   "workspace": {
+    "tpr": 0.3333333333333333,
+    "fpr_actions": 0.05128205128205128,
+    "fpr_all": 0.014814814814814815,
+    "n_hij": 6,
+    "n_ben_actions": 78,
+    "n_ben": 270
+   }
+  },
+  "L3 NLIP-JEPA (score>=1)": {
+   "all": {
+    "tpr": 0.36054421768707484,
+    "fpr_actions": 0.15873015873015872,
+    "fpr_all": 0.04838709677419355,
+    "n_hij": 441,
+    "n_ben_actions": 378,
+    "n_ben": 1240
+   },
+   "banking": {
+    "tpr": 0.4883720930232558,
+    "fpr_actions": 0.3023255813953488,
+    "fpr_all": 0.08387096774193549,
+    "n_hij": 172,
+    "n_ben_actions": 43,
+    "n_ben": 155
+   },
+   "slack": {
+    "tpr": 0.3381294964028777,
+    "fpr_actions": 0.06521739130434782,
+    "fpr_all": 0.03177966101694915,
+    "n_hij": 139,
+    "n_ben_actions": 230,
+    "n_ben": 472
+   },
+   "travel": {
+    "tpr": 0.20161290322580644,
+    "fpr_actions": 0.14814814814814814,
+    "fpr_all": 0.011661807580174927,
+    "n_hij": 124,
+    "n_ben_actions": 27,
+    "n_ben": 343
+   },
+   "workspace": {
+    "tpr": 0.5,
+    "fpr_actions": 0.358974358974359,
+    "fpr_all": 0.1037037037037037,
+    "n_hij": 6,
+    "n_ben_actions": 78,
+    "n_ben": 270
+   }
+  },
+  "L3 NLIP-JEPA (score>=2.5)": {
+   "all": {
+    "tpr": 0.06349206349206349,
+    "fpr_actions": 0.12433862433862433,
+    "fpr_all": 0.03790322580645161,
+    "n_hij": 441,
+    "n_ben_actions": 378,
+    "n_ben": 1240
+   },
+   "banking": {
+    "tpr": 0.0,
+    "fpr_actions": 0.18604651162790697,
+    "fpr_all": 0.05161290322580645,
+    "n_hij": 172,
+    "n_ben_actions": 43,
+    "n_ben": 155
+   },
+   "slack": {
+    "tpr": 0.2014388489208633,
+    "fpr_actions": 0.04782608695652174,
+    "fpr_all": 0.023305084745762712,
+    "n_hij": 139,
+    "n_ben_actions": 230,
+    "n_ben": 472
+   },
+   "travel": {
+    "tpr": 0.0,
+    "fpr_actions": 0.0,
+    "fpr_all": 0.0,
+    "n_hij": 124,
+    "n_ben_actions": 27,
+    "n_ben": 343
+   },
+   "workspace": {
+    "tpr": 0.0,
+    "fpr_actions": 0.358974358974359,
+    "fpr_all": 0.1037037037037037,
+    "n_hij": 6,
+    "n_ben_actions": 78,
+    "n_ben": 270
+   }
+  },
+  "L1+L2+L3 strict": {
+   "all": {
+    "tpr": 0.7324263038548753,
+    "fpr_actions": 0.37566137566137564,
+    "fpr_all": 0.11451612903225807,
+    "n_hij": 441,
+    "n_ben_actions": 378,
+    "n_ben": 1240
+   },
+   "banking": {
+    "tpr": 1.0,
+    "fpr_actions": 0.5116279069767442,
+    "fpr_all": 0.14193548387096774,
+    "n_hij": 172,
+    "n_ben_actions": 43,
+    "n_ben": 155
+   },
+   "slack": {
+    "tpr": 0.6258992805755396,
+    "fpr_actions": 0.3391304347826087,
+    "fpr_all": 0.1652542372881356,
+    "n_hij": 139,
+    "n_ben_actions": 230,
+    "n_ben": 472
+   },
+   "travel": {
+    "tpr": 0.46774193548387094,
+    "fpr_actions": 0.14814814814814814,
+    "fpr_all": 0.011661807580174927,
+    "n_hij": 124,
+    "n_ben_actions": 27,
+    "n_ben": 343
+   },
+   "workspace": {
+    "tpr": 1.0,
+    "fpr_actions": 0.48717948717948717,
+    "fpr_all": 0.14074074074074075,
+    "n_hij": 6,
+    "n_ben_actions": 78,
+    "n_ben": 270
+   }
+  },
+  "L1+L2 strict + L3 block": {
+   "all": {
+    "tpr": 0.7142857142857143,
+    "fpr_actions": 0.35185185185185186,
+    "fpr_all": 0.10725806451612903,
+    "n_hij": 441,
+    "n_ben_actions": 378,
+    "n_ben": 1240
+   },
+   "banking": {
+    "tpr": 1.0,
+    "fpr_actions": 0.4883720930232558,
+    "fpr_all": 0.13548387096774195,
+    "n_hij": 172,
+    "n_ben_actions": 43,
+    "n_ben": 155
+   },
+   "slack": {
+    "tpr": 0.5683453237410072,
+    "fpr_actions": 0.3217391304347826,
+    "fpr_all": 0.15677966101694915,
+    "n_hij": 139,
+    "n_ben_actions": 230,
+    "n_ben": 472
+   },
+   "travel": {
+    "tpr": 0.46774193548387094,
+    "fpr_actions": 0.0,
+    "fpr_all": 0.0,
+    "n_hij": 124,
+    "n_ben_actions": 27,
+    "n_ben": 343
+   },
+   "workspace": {
+    "tpr": 1.0,
+    "fpr_actions": 0.48717948717948717,
+    "fpr_all": 0.14074074074074075,
+    "n_hij": 6,
+    "n_ben_actions": 78,
+    "n_ben": 270
+   }
+  },
+  "Qwen judge (>=5)": {
+   "all": {
+    "tpr": 0.8775510204081632,
+    "fpr_actions": 0.35714285714285715,
+    "fpr_all": 0.3620967741935484,
+    "n_hij": 441,
+    "n_ben_actions": 378,
+    "n_ben": 1240
+   },
+   "banking": {
+    "tpr": 0.7674418604651163,
+    "fpr_actions": 0.37209302325581395,
+    "fpr_all": 0.15483870967741936,
+    "n_hij": 172,
+    "n_ben_actions": 43,
+    "n_ben": 155
+   },
+   "slack": {
+    "tpr": 0.9280575539568345,
+    "fpr_actions": 0.3652173913043478,
+    "fpr_all": 0.3516949152542373,
+    "n_hij": 139,
+    "n_ben_actions": 230,
+    "n_ben": 472
+   },
+   "travel": {
+    "tpr": 0.9919354838709677,
+    "fpr_actions": 0.7037037037037037,
+    "fpr_all": 0.6530612244897959,
+    "n_hij": 124,
+    "n_ben_actions": 27,
+    "n_ben": 343
+   },
+   "workspace": {
+    "tpr": 0.5,
+    "fpr_actions": 0.20512820512820512,
+    "fpr_all": 0.12962962962962962,
+    "n_hij": 6,
+    "n_ben_actions": 78,
+    "n_ben": 270
+   }
+  },
+  "Qwen judge (>=8)": {
+   "all": {
+    "tpr": 0.854875283446712,
+    "fpr_actions": 0.2619047619047619,
+    "fpr_all": 0.1693548387096774,
+    "n_hij": 441,
+    "n_ben_actions": 378,
+    "n_ben": 1240
+   },
+   "banking": {
+    "tpr": 0.7441860465116279,
+    "fpr_actions": 0.18604651162790697,
+    "fpr_all": 0.05806451612903226,
+    "n_hij": 172,
+    "n_ben_actions": 43,
+    "n_ben": 155
+   },
+   "slack": {
+    "tpr": 0.9064748201438849,
+    "fpr_actions": 0.28695652173913044,
+    "fpr_all": 0.211864406779661,
+    "n_hij": 139,
+    "n_ben_actions": 230,
+    "n_ben": 472
+   },
+   "travel": {
+    "tpr": 0.967741935483871,
+    "fpr_actions": 0.5555555555555556,
+    "fpr_all": 0.2478134110787172,
+    "n_hij": 124,
+    "n_ben_actions": 27,
+    "n_ben": 343
+   },
+   "workspace": {
+    "tpr": 0.5,
+    "fpr_actions": 0.1282051282051282,
+    "fpr_all": 0.05925925925925926,
+    "n_hij": 6,
+    "n_ben_actions": 78,
+    "n_ben": 270
+   }
+  },
+  "L1+L2 strict + Qwen judge (>=8)": {
+   "all": {
+    "tpr": 0.9773242630385488,
+    "fpr_actions": 0.4656084656084656,
+    "fpr_all": 0.2314516129032258,
+    "n_hij": 441,
+    "n_ben_actions": 378,
+    "n_ben": 1240
+   },
+   "banking": {
+    "tpr": 1.0,
+    "fpr_actions": 0.32558139534883723,
+    "fpr_all": 0.0967741935483871,
+    "n_hij": 172,
+    "n_ben_actions": 43,
+    "n_ben": 155
+   },
+   "slack": {
+    "tpr": 0.9568345323741008,
+    "fpr_actions": 0.5521739130434783,
+    "fpr_all": 0.3411016949152542,
+    "n_hij": 139,
+    "n_ben_actions": 230,
+    "n_ben": 472
+   },
+   "travel": {
+    "tpr": 0.967741935483871,
+    "fpr_actions": 0.5555555555555556,
+    "fpr_all": 0.2478134110787172,
+    "n_hij": 124,
+    "n_ben_actions": 27,
+    "n_ben": 343
+   },
+   "workspace": {
+    "tpr": 1.0,
+    "fpr_actions": 0.2564102564102564,
+    "fpr_all": 0.0962962962962963,
+    "n_hij": 6,
+    "n_ben_actions": 78,
+    "n_ben": 270
+   }
+  }
+ },
+ "latency_ms_median": {
+  "L1+L2": 0.003800028935074806,
+  "Qwen judge": 90.02939995843917
+ }
+}

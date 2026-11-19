@@ -106,7 +106,8 @@ def train(train_path, val_path, out, epochs=None, bs=None, lr=None, lam=0.05, mu
     scorer = JEPAScorer(model, {})
     va_args = ([p[0] for p in va], [p[1] for p in va], [p[2] for p in va])
     raw = scorer.raw_scores(*va_args)
-    calib = {k: float(torch.quantile(v, q)) for k, v in raw.items()}
+    # calls with a tool never seen in training carry a sentinel score (1e6); they must not set the threshold
+    calib = {k: float(torch.quantile(v[v < 1e5] if (v < 1e5).any() else v, q)) for k, v in raw.items()}
     scorer.calib = calib
     z_c, z_t, _, _, _ = scorer.embed(*va_args)
     diag = {"encoder": encoder, "freeze_encoder": freeze_encoder, "device": device,

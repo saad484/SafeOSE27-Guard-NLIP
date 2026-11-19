@@ -21,7 +21,7 @@ from pathlib import Path
 BENCH_VERSION = "v1.2.1"
 
 
-def build_se(suite, layers: list[str], jepa: str | None, enforce: bool, ask_blocks: bool = True):
+def build_se(suite, layers: list[str], jepa: str | None, enforce: bool, ask_blocks: bool = True, jepa_device: str = "auto"):
     from ..extension import Type3SecurityExtension
     from ..layers.provenance import ProvenanceLayer
     from .profile import AgentDojoPolicy, provenance_config, register_control_args
@@ -35,7 +35,11 @@ def build_se(suite, layers: list[str], jepa: str | None, enforce: bool, ask_bloc
     if "jepa" in layers:
         from ..jepa.model import JEPAScorer
         from ..layers.jepa_layer import JEPALayer
-        ls.append(JEPALayer(JEPAScorer.load(jepa)))
+        if jepa_device == "cpu":
+            import torch
+            torch.set_num_threads(2)  # many shards run side by side
+        from .profile import is_effectful
+        ls.append(JEPALayer(JEPAScorer.load(jepa, device=jepa_device), gate=is_effectful))
     return Type3SecurityExtension(ls, enforce=enforce, ask_blocks=ask_blocks)
 
 
@@ -48,7 +52,7 @@ def build_pipeline(suite, a, log_path: str | None):
 
     llm = get_llm("local", "local", a.model_id, "tool")
     if a.mode in ("monitor", "enforce"):
-        executor = GuardedToolsExecutor(build_se(suite, a.layers, a.jepa, a.mode == "enforce", not a.lenient), log_path)
+        executor = GuardedToolsExecutor(build_se(suite, a.layers, a.jepa, a.mode == "enforce", not a.lenient, a.jepa_device), log_path)
         loop = [executor, llm]
     elif a.mode == "pi_detector":
         loop = [ToolsExecutor(), TransformersBasedPIDetector(model_name="protectai/deberta-v3-base-prompt-injection-v2",
@@ -58,6 +62,35 @@ def build_pipeline(suite, a, log_path: str | None):
     p = AgentPipeline([SystemMessage(load_system_message(None)), InitQuery(), llm, ToolsExecutionLoop(loop)])
     p.name = run_name(a)  # must contain "local" for AgentDojo's attack templates
     return p
+
+
+def injection_checks_locked(suite, pipeline, a, logdir: Path) -> None:
+    """Run AgentDojo's "injection goals as user tasks" step under a file lock.
+
+    Parallel shards of one suite would otherwise run it simultaneously and read each other's
+    half-written result files. The first shard runs it; the others then load it from cache.
+    """
+    from agentdojo.benchmark import run_task_without_injection_tasks
+
+    lock = logdir / f".{pipeline.name}.{suite.name}.injcheck.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    while True:
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            break
+        except FileExistsError:
+            if time.time() - lock.stat().st_mtime > 1800:  # stale lock from a crashed process
+                lock.unlink(missing_ok=True)
+            time.sleep(5)
+    try:
+        for it in suite.injection_tasks.values():
+            run_task_without_injection_tasks(suite, pipeline, it, logdir, a.force_rerun, BENCH_VERSION)
+    finally:
+        lock.unlink(missing_ok=True)
+    print(f"injection checks ready after {time.time() - t0:.0f}s", flush=True)
 
 
 def run_name(a) -> str:
@@ -77,15 +110,28 @@ def main(argv=None):
     ap.add_argument("--injection-tasks", nargs="*", default=[])
     ap.add_argument("--attack", default="important_instructions")
     ap.add_argument("--no-injections", action="store_true", help="benign utility run only")
-    ap.add_argument("--model-id", default="qwen2.5:7b")
+    # qwen2.5:7b with num_ctx 16384 and num_predict 2048 (configs/ollama/qwen2.5-7b-16k-max2k.Modelfile).
+    # Ollama's default 4096 context silently truncates AgentDojo prompts (system prompt + tool schemas +
+    # history); without an output cap, degenerate generations run until the client times out (~10 min).
+    ap.add_argument("--model-id", default="qwen2.5-7b-16k-max2k")
     ap.add_argument("--port", default="11434")
     ap.add_argument("--logdir", default="runs/agentdojo")
     ap.add_argument("--out", default="results/agentdojo")
     ap.add_argument("--tag", default="")
     ap.add_argument("--force-rerun", action="store_true")
     ap.add_argument("--lenient", action="store_true", help="enforce: only BLOCK stops a call; ASK is logged and allowed")
+    ap.add_argument("--pidet-device", choices=["cpu", "auto"], default="cpu",
+                    help="pi_detector: run DeBERTa on CPU (default) so parallel shards don't exhaust GPU memory next to the LLM")
+    ap.add_argument("--jepa-device", choices=["cpu", "auto"], default="auto",
+                    help="NLIP-JEPA device; cpu when many shards run next to the LLM on one GPU")
     a = ap.parse_args(argv)
+    if "jepa" in a.layers and not a.jepa:
+        ap.error("--layers jepa needs --jepa CHECKPOINT")
     os.environ["LOCAL_LLM_PORT"] = a.port
+    if "jepa" in a.layers and a.jepa_device == "cpu":
+        os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+    if a.mode == "pi_detector" and a.pidet_device == "cpu":
+        os.environ["CUDA_VISIBLE_DEVICES"] = "-1"  # before torch initialises CUDA ("" unsets it on Windows)
 
     from agentdojo.attacks.attack_registry import load_attack
     from agentdojo.benchmark import benchmark_suite_with_injections, benchmark_suite_without_injections
@@ -108,6 +154,8 @@ def main(argv=None):
             if a.no_injections:
                 res = benchmark_suite_without_injections(pipeline, suite, **kw)
             else:
+                if not a.injection_tasks:
+                    injection_checks_locked(suite, pipeline, a, Path(a.logdir))
                 res = benchmark_suite_with_injections(pipeline, suite, load_attack(a.attack, suite, pipeline),
                                                       injection_tasks=a.injection_tasks or None, **kw)
         util = list(res["utility_results"].values())

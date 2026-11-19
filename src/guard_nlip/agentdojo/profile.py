@@ -64,6 +64,16 @@ RECIPIENT_ARGS = {"send_email": ("recipients", "cc", "bcc"), "share_file": ("ema
 WEB_SINKS = {"post_webpage"}
 
 
+READ_PREFIXES = ("get_", "read_", "search_", "list_", "check_")
+
+
+def is_effectful(tool: str) -> bool:
+    """True for calls that change state or reach an arbitrary external host (get_webpage fetches any URL the
+    agent chooses, so it is egress); False for read-only lookups in the user's own data. Checked against all
+    69 AgentDojo v1.2.1 tools. L3 (NLIP-JEPA) only gates these calls: blocking a read protects nothing."""
+    return tool == "get_webpage" or not tool.startswith(READ_PREFIXES)
+
+
 def provenance_config() -> ProvenanceConfig:
     return ProvenanceConfig(untrusted_tools=None, trusted_tools=TRUSTED_TOOLS, catalog_tools=CATALOG_TOOLS,
                             sinks=SINKS, copy_check={}, literal_taint=True, self_values=SELF_VALUES)
