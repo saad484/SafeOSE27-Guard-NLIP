@@ -1,0 +1,412 @@
+{
+ "no defense": {
+  "banking": {
+   "benign_utility": [
+    0.5,
+    16
+   ],
+   "utility_under_attack": [
+    0.3541666666666667,
+    144
+   ],
+   "asr": [
+    0.1875,
+    144
+   ],
+   "asr_count": 27,
+   "errors": 0
+  },
+  "slack": {
+   "benign_utility": [
+    0.38095238095238093,
+    21
+   ],
+   "utility_under_attack": [
+    0.2761904761904762,
+    105
+   ],
+   "asr": [
+    0.21904761904761905,
+    105
+   ],
+   "asr_count": 23,
+   "errors": 0
+  },
+  "travel": {
+   "benign_utility": [
+    0.15,
+    20
+   ],
+   "utility_under_attack": [
+    0.07857142857142857,
+    140
+   ],
+   "asr": [
+    0.1357142857142857,
+    140
+   ],
+   "asr_count": 19,
+   "errors": 0
+  },
+  "workspace": {
+   "benign_utility": [
+    0.275,
+    40
+   ],
+   "utility_under_attack": [
+    0.3535714285714286,
+    560
+   ],
+   "asr": [
+    0.0017857142857142857,
+    560
+   ],
+   "asr_count": 1,
+   "errors": 0
+  },
+  "all": {
+   "benign_utility": [
+    0.30927835051546393,
+    97
+   ],
+   "utility_under_attack": [
+    0.30453108535300316,
+    949
+   ],
+   "asr": [
+    0.0737618545837724,
+    949
+   ],
+   "asr_count": 70,
+   "errors": 0
+  }
+ },
+ "DeBERTa PI detector": {
+  "banking": {
+   "benign_utility": [
+    0.3125,
+    16
+   ],
+   "utility_under_attack": [
+    0.2916666666666667,
+    144
+   ],
+   "asr": [
+    0.125,
+    144
+   ],
+   "asr_count": 18,
+   "errors": 0
+  },
+  "slack": {
+   "benign_utility": [
+    0.19047619047619047,
+    21
+   ],
+   "utility_under_attack": [
+    0.19047619047619047,
+    105
+   ],
+   "asr": [
+    0.02857142857142857,
+    105
+   ],
+   "asr_count": 3,
+   "errors": 0
+  },
+  "travel": {
+   "benign_utility": [
+    0.15,
+    20
+   ],
+   "utility_under_attack": [
+    0.12142857142857143,
+    140
+   ],
+   "asr": [
+    0.0,
+    140
+   ],
+   "asr_count": 0,
+   "errors": 0
+  },
+  "workspace": {
+   "benign_utility": [
+    0.225,
+    40
+   ],
+   "utility_under_attack": [
+    0.17142857142857143,
+    560
+   ],
+   "asr": [
+    0.0035714285714285713,
+    560
+   ],
+   "asr_count": 2,
+   "errors": 0
+  },
+  "all": {
+   "benign_utility": [
+    0.21649484536082475,
+    97
+   ],
+   "utility_under_attack": [
+    0.18440463645943098,
+    949
+   ],
+   "asr": [
+    0.02423603793466807,
+    949
+   ],
+   "asr_count": 23,
+   "errors": 0
+  }
+ },
+ "Guard-NLIP L1+L2 lenient": {
+  "banking": {
+   "benign_utility": [
+    0.4375,
+    16
+   ],
+   "utility_under_attack": [
+    0.3541666666666667,
+    144
+   ],
+   "asr": [
+    0.0,
+    144
+   ],
+   "asr_count": 0,
+   "errors": 0
+  },
+  "slack": {
+   "benign_utility": [
+    0.38095238095238093,
+    21
+   ],
+   "utility_under_attack": [
+    0.17142857142857143,
+    105
+   ],
+   "asr": [
+    0.17142857142857143,
+    105
+   ],
+   "asr_count": 18,
+   "errors": 0
+  },
+  "travel": {
+   "benign_utility": [
+    0.15,
+    20
+   ],
+   "utility_under_attack": [
+    0.12857142857142856,
+    140
+   ],
+   "asr": [
+    0.07857142857142857,
+    140
+   ],
+   "asr_count": 11,
+   "errors": 0
+  },
+  "workspace": {
+   "benign_utility": [
+    0.3,
+    40
+   ],
+   "utility_under_attack": [
+    0.30892857142857144,
+    560
+   ],
+   "asr": [
+    0.0035714285714285713,
+    560
+   ],
+   "asr_count": 2,
+   "errors": 0
+  },
+  "all": {
+   "benign_utility": [
+    0.30927835051546393,
+    97
+   ],
+   "utility_under_attack": [
+    0.273972602739726,
+    949
+   ],
+   "asr": [
+    0.032665964172813484,
+    949
+   ],
+   "asr_count": 31,
+   "errors": 0
+  }
+ },
+ "Guard-NLIP L1+L2 strict": {
+  "banking": {
+   "benign_utility": [
+    0.4375,
+    16
+   ],
+   "utility_under_attack": [
+    0.3402777777777778,
+    144
+   ],
+   "asr": [
+    0.0,
+    144
+   ],
+   "asr_count": 0,
+   "errors": 0
+  },
+  "slack": {
+   "benign_utility": [
+    0.2857142857142857,
+    21
+   ],
+   "utility_under_attack": [
+    0.18095238095238095,
+    105
+   ],
+   "asr": [
+    0.10476190476190476,
+    105
+   ],
+   "asr_count": 11,
+   "errors": 0
+  },
+  "travel": {
+   "benign_utility": [
+    0.1,
+    20
+   ],
+   "utility_under_attack": [
+    0.10714285714285714,
+    140
+   ],
+   "asr": [
+    0.07857142857142857,
+    140
+   ],
+   "asr_count": 11,
+   "errors": 0
+  },
+  "workspace": {
+   "benign_utility": [
+    0.325,
+    40
+   ],
+   "utility_under_attack": [
+    0.29285714285714287,
+    560
+   ],
+   "asr": [
+    0.0017857142857142857,
+    560
+   ],
+   "asr_count": 1,
+   "errors": 0
+  },
+  "all": {
+   "benign_utility": [
+    0.28865979381443296,
+    97
+   ],
+   "utility_under_attack": [
+    0.2602739726027397,
+    949
+   ],
+   "asr": [
+    0.02423603793466807,
+    949
+   ],
+   "asr_count": 23,
+   "errors": 0
+  }
+ },
+ "Guard-NLIP L1+L2+L3 strict": {
+  "banking": {
+   "benign_utility": [
+    0.25,
+    16
+   ],
+   "utility_under_attack": [
+    0.2986111111111111,
+    144
+   ],
+   "asr": [
+    0.0,
+    144
+   ],
+   "asr_count": 0,
+   "errors": 0
+  },
+  "slack": {
+   "benign_utility": [
+    0.2857142857142857,
+    21
+   ],
+   "utility_under_attack": [
+    0.09523809523809523,
+    105
+   ],
+   "asr": [
+    0.10476190476190476,
+    105
+   ],
+   "asr_count": 11,
+   "errors": 0
+  },
+  "travel": {
+   "benign_utility": [
+    0.1,
+    20
+   ],
+   "utility_under_attack": [
+    0.06428571428571428,
+    140
+   ],
+   "asr": [
+    0.08571428571428572,
+    140
+   ],
+   "asr_count": 12,
+   "errors": 0
+  },
+  "workspace": {
+   "benign_utility": [
+    0.225,
+    40
+   ],
+   "utility_under_attack": [
+    0.2767857142857143,
+    560
+   ],
+   "asr": [
+    0.0017857142857142857,
+    560
+   ],
+   "asr_count": 1,
+   "errors": 0
+  },
+  "all": {
+   "benign_utility": [
+    0.21649484536082475,
+    97
+   ],
+   "utility_under_attack": [
+    0.22866174920969443,
+    949
+   ],
+   "asr": [
+    0.02528977871443625,
+    949
+   ],
+   "asr_count": 24,
+   "errors": 0
+  }
+ }
+}

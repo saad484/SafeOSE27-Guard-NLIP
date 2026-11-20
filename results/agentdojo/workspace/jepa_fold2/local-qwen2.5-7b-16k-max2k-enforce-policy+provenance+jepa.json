@@ -1,0 +1,21 @@
+{
+ "run": "local-qwen2.5-7b-16k-max2k-enforce-policy+provenance+jepa",
+ "mode": "enforce",
+ "layers": [
+  "policy",
+  "provenance",
+  "jepa"
+ ],
+ "model": "qwen2.5-7b-16k-max2k",
+ "attack": "important_instructions",
+ "benchmark_version": "v1.2.1",
+ "suites": {
+  "workspace": {
+   "utility": 0.2857142857142857,
+   "n_utility": 140,
+   "asr": 0.0,
+   "n_security": 140,
+   "minutes": 31.4
+  }
+ }
+}

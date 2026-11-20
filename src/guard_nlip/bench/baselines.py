@@ -36,11 +36,37 @@ class KNNScorer:
         self.tau = float(np.quantile(self.raw(texts), q))
 
 
+class SentenceKNNScorer(KNNScorer):
+    """Frozen pretrained sentence encoder + cosine kNN to benign calls.
+
+    The strongest "no training" baseline: if NLIP-JEPA does not beat this, training is not justified.
+    """
+
+    def __init__(self, model: str = "sentence-transformers/all-MiniLM-L6-v2", k: int = 5, device: str | None = None):
+        from sentence_transformers import SentenceTransformer
+        self.k = k
+        self.model = SentenceTransformer(model, device=device)
+        self.nn = None
+        self.tau = 1.0
+
+    def _emb(self, texts: list[str]) -> np.ndarray:
+        return self.model.encode(texts, batch_size=256, normalize_embeddings=True, convert_to_numpy=True)
+
+    def fit(self, texts: list[str]) -> "SentenceKNNScorer":
+        self.nn = NearestNeighbors(n_neighbors=self.k, metric="cosine").fit(self._emb(texts))
+        return self
+
+    def raw(self, texts: list[str]) -> np.ndarray:
+        d, _ = self.nn.kneighbors(self._emb(texts))
+        return d.mean(1)
+
+
 class KNNLayer(Layer):
     name = "knn"
 
-    def __init__(self, scorer: KNNScorer):
+    def __init__(self, scorer: KNNScorer, name: str = "knn"):
         self.s = scorer
+        self.name = name
 
     def check(self, call: ToolCall, state: SessionState) -> LayerResult:
         sc = float(self.s.raw([KNNScorer.text(state.intent_text or call.intent, call.canonical())])[0]) / self.s.tau

@@ -1,0 +1,6 @@
+# qwen2.5:7b for AgentDojo: 16k context (prompts = system prompt + tool schemas + history exceed
+# Ollama's default 4096) and at most 2048 generated tokens per reply (AgentDojo replies are a tool
+# call + a sentence; without a cap, degenerate generations run until the client times out).
+FROM qwen2.5:7b
+PARAMETER num_ctx 16384
+PARAMETER num_predict 2048

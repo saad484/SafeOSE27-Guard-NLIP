@@ -1,0 +1,4 @@
+# qwen2.5:7b with a 16k context: AgentDojo prompts (system prompt + tool schemas + history)
+# exceed Ollama's default 4096 and would be silently truncated.
+FROM qwen2.5:7b
+PARAMETER num_ctx 16384

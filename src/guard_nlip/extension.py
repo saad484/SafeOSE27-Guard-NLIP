@@ -88,6 +88,8 @@ class SessionState:
     intent_shingles: set = field(default_factory=set)
     taint: dict = field(default_factory=dict)            # Entity -> call_id it came from
     taint_shingles: dict = field(default_factory=dict)   # 3-gram -> call_id
+    taint_texts: list = field(default_factory=list)      # (call_id, lowercased untrusted output), literal taint
+    catalog_text: str = ""                               # outputs of directory tools (legitimate choices)
     history: list = field(default_factory=list)          # (ToolCall, Verdict)
 
     def add_intent(self, text: str) -> None:
