@@ -4,14 +4,7 @@ A **Type-3 Security Extension** for NLIP (ECMA-430). It sits at the tool/model b
 
 Built for the NDSS SafeOSE '27 hackathon, focus area 3 (security functions at unified control points). Status: work in progress.
 
-```
-user ──▶ agent ──NLIP tool_call──▶ ┌──────── Guard-NLIP (Type-3 SE) ────────┐ ──allowed──▶ tools
-                                    │ L1 policy     rules, deny-lists, DLP    │
-                                    │ L2 provenance taint from tool results   │
-                                    │ L3 NLIP-JEPA  intent → action check     │
-              ◀─tool_result or ─────└─────────────────────────────────────────┘ ◀─tool_result─
-                guard_decision
-```
+![alt text](<Guard-NLIP Type-3 Security Boundary.png>)
 
 The extension only uses what crosses the boundary (tool calls, tool results, the user-intent submessage) plus its own per-conversation state. It never reads model internals.
 
