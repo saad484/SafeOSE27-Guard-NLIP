@@ -4,6 +4,12 @@ A **Type-3 Security Extension** for NLIP (ECMA-430). It sits at the tool/model b
 
 Built for the NDSS SafeOSE '27 hackathon, focus area 3 (security functions at unified control points). Status: work in progress.
 
+Standards: speaks NLIP (ECMA-430) through the official `nlip_sdk` / `nlip_server` libraries and proposes an NLIP tool-call
+message; maps to the ECMA-434 security objectives 7.3.2 (runtime behaviour controls), 7.2.3 (privilege misuse / confused
+deputy), 7.2.4 (audit) and partly 7.3.1 (indirect prompt injection), and proposes a new SCO for the tool boundary:
+[docs/ECMA434_SCO_MAPPING.md](docs/ECMA434_SCO_MAPPING.md). Disclosures per ECMA-434 Annex A/B: [SECURITY.md](SECURITY.md),
+[ETHICS.md](ETHICS.md).
+
 ```
 user ──▶ agent ──NLIP tool_call──▶ ┌──────── Guard-NLIP (Type-3 SE) ────────┐ ──allowed──▶ tools
                                     │ L1 policy     rules, deny-lists, DLP    │
@@ -53,6 +59,7 @@ Run as two NLIP services:
 ```bash
 uvicorn guard_nlip.server.tool_server:app --port 8010
 GUARD_UPSTREAM=http://127.0.0.1:8010/nlip/ GUARD_JEPA=models/jepa.pt uvicorn guard_nlip.server.guard_proxy:app --port 8011
+# optional: GUARD_MODE=monitor (log only), GUARD_LENIENT=1 (ASK passes, only BLOCK stops)
 ```
 
 ## Any agent framework, unchanged

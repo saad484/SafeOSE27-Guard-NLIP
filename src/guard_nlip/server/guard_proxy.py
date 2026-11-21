@@ -65,7 +65,10 @@ class GuardApplication(SafeApplication):
 
 
 def make_app(se: Type3SecurityExtension | None = None, upstream: str | None = None):
-    se = se or Type3SecurityExtension(default_layers(os.environ.get("GUARD_JEPA", "models/jepa.pt")))
+    # GUARD_MODE=monitor: log decisions, never stop a call; GUARD_LENIENT=1: ASK lets the call through (only BLOCK stops)
+    se = se or Type3SecurityExtension(default_layers(os.environ.get("GUARD_JEPA", "models/jepa.pt")),
+                                      enforce=os.environ.get("GUARD_MODE", "enforce") != "monitor",
+                                      ask_blocks=os.environ.get("GUARD_LENIENT", "0") != "1")
     upstream = upstream or os.environ.get("GUARD_UPSTREAM", "http://127.0.0.1:8010/nlip/")
     return setup_server(GuardApplication(se, upstream))
 
