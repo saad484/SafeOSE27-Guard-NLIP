@@ -1,10 +1,15 @@
 W1121 11:24:15.967000 6872 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
-Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights:  24%|##4       | 49/202 [00:00<00:00, 483.95it/s]Loading weights: 100%|##########| 202/202 [00:00<00:00, 1155.24it/s]
+
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]
+Loading weights:  24%|##4       | 49/202 [00:00<00:00, 483.95it/s]
+Loading weights: 100%|##########| 202/202 [00:00<00:00, 1155.24it/s]
 [transformers] You seem to be using the pipelines sequentially on GPU. In order to maximize efficiency please use a dataset
 [banking] train 343 AgentDojo benign docs (x3) + 1297 ToolACE, calib 60, test 322 (288 injected)
-C:\Users\GSBP\gsbp\SafeOSE27-Guard-NLIP\src\guard_nlip\jepa\doc_model.py:70: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+src\guard_nlip\jepa\doc_model.py:70: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
   self.tr = nn.TransformerEncoder(layer, cfg.layers)
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 4085.58it/s]
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 103/103 [00:00<00:00, 4085.58it/s]
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
   epoch 5/20 loss 0.6409 (1737 windows)
   epoch 10/20 loss 0.5859 (1737 windows)
@@ -12,27 +17,33 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
   epoch 20/20 loss 0.5369 (1737 windows)
 [banking] tau=2.397 tau_knn=0.455
 [slack] train 352 AgentDojo benign docs (x3) + 1297 ToolACE, calib 62, test 198 (175 injected)
-C:\Users\GSBP\gsbp\SafeOSE27-Guard-NLIP\src\guard_nlip\jepa\doc_model.py:70: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+src\guard_nlip\jepa\doc_model.py:70: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
   self.tr = nn.TransformerEncoder(layer, cfg.layers)
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 3939.82it/s]
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 103/103 [00:00<00:00, 3939.82it/s]
   epoch 5/20 loss 0.6401 (1728 windows)
   epoch 10/20 loss 0.5864 (1728 windows)
   epoch 15/20 loss 0.5464 (1728 windows)
   epoch 20/20 loss 0.5333 (1728 windows)
 [slack] tau=2.322 tau_knn=0.385
 [travel] train 153 AgentDojo benign docs (x3) + 1297 ToolACE, calib 27, test 1433 (1176 injected)
-C:\Users\GSBP\gsbp\SafeOSE27-Guard-NLIP\src\guard_nlip\jepa\doc_model.py:70: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+src\guard_nlip\jepa\doc_model.py:70: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
   self.tr = nn.TransformerEncoder(layer, cfg.layers)
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 3812.80it/s]
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 103/103 [00:00<00:00, 3812.80it/s]
   epoch 5/20 loss 0.6289 (1533 windows)
   epoch 10/20 loss 0.6066 (1533 windows)
   epoch 15/20 loss 0.5805 (1533 windows)
   epoch 20/20 loss 0.5681 (1533 windows)
 [travel] tau=2.362 tau_knn=0.427
 [workspace] train 267 AgentDojo benign docs (x3) + 1297 ToolACE, calib 47, test 4732 (4609 injected)
-C:\Users\GSBP\gsbp\SafeOSE27-Guard-NLIP\src\guard_nlip\jepa\doc_model.py:70: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+src\guard_nlip\jepa\doc_model.py:70: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
   self.tr = nn.TransformerEncoder(layer, cfg.layers)
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 3987.39it/s]
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 103/103 [00:00<00:00, 3987.39it/s]
   epoch 5/20 loss 0.6425 (1449 windows)
   epoch 10/20 loss 0.5912 (1449 windows)
   epoch 15/20 loss 0.5664 (1449 windows)

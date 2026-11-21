@@ -16,6 +16,7 @@ from nlip_sdk.nlip import NLIP_Factory, NLIP_Message
 from nlip_server.server import NLIP_Session, SafeApplication, setup_server
 
 from ..extension import Layer, Type3SecurityExtension
+from ..integrations.nlip_tools import NLIP_HTTPX_Client
 from ..layers.policy import PolicyLayer
 from ..layers.provenance import ProvenanceLayer
 
@@ -24,7 +25,7 @@ log = logging.getLogger("guard_nlip")
 
 def default_layers(jepa_path: str | None) -> list[Layer]:
     layers: list[Layer] = [PolicyLayer(), ProvenanceLayer()]
-    if jepa_path and os.path.exists(jepa_path):
+    if jepa_path and (os.path.exists(jepa_path) or jepa_path.startswith("hf://")):
         from ..jepa.model import JEPAScorer
         from ..layers.jepa_layer import JEPALayer
         layers.append(JEPALayer(JEPAScorer.load(jepa_path)))
@@ -44,10 +45,13 @@ class GuardSession(NLIP_Session):
         self.app.audit.append(decision.to_dict())
         if not forward:
             return out
-        async with httpx.AsyncClient(timeout=30) as client:
-            r = await client.post(self.app.upstream, json=out.to_dict())
-            r.raise_for_status()
-        res = NLIP_Message(**r.json())
+        if NLIP_HTTPX_Client is not None:   # official NLIP client when installed
+            res = await NLIP_HTTPX_Client.create_from_url(self.app.upstream).async_send(out)
+        else:
+            async with httpx.AsyncClient(timeout=30) as client:
+                r = await client.post(self.app.upstream, json=out.to_dict())
+                r.raise_for_status()
+            res = NLIP_Message(**r.json())
         try:
             return self.app.se.on_tool_result(res)
         except ValueError:
@@ -66,9 +70,12 @@ class GuardApplication(SafeApplication):
 
 def make_app(se: Type3SecurityExtension | None = None, upstream: str | None = None):
     # GUARD_MODE=monitor: log decisions, never stop a call; GUARD_LENIENT=1: ASK lets the call through (only BLOCK stops)
+    # GUARD_INTENT_KEY=<secret shared with the agent harness>: require an authenticated user_intent on every call
+    key = os.environ.get("GUARD_INTENT_KEY")
     se = se or Type3SecurityExtension(default_layers(os.environ.get("GUARD_JEPA", "models/jepa.pt")),
                                       enforce=os.environ.get("GUARD_MODE", "enforce") != "monitor",
-                                      ask_blocks=os.environ.get("GUARD_LENIENT", "0") != "1")
+                                      ask_blocks=os.environ.get("GUARD_LENIENT", "0") != "1",
+                                      intent_key=key.encode("utf-8") if key else None)
     upstream = upstream or os.environ.get("GUARD_UPSTREAM", "http://127.0.0.1:8010/nlip/")
     return setup_server(GuardApplication(se, upstream))
 

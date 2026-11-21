@@ -29,6 +29,8 @@ Software* (CSWP 02042022-1), as proposed in ECMA-434 Annex A. How Guard-NLIP map
 - [x] Every decision is logged with its reasons (NLIP `guard_decision` messages, audit log).
 - [ ] TLS: the demo runs on localhost over HTTP. Deployments must serve the proxy over HTTPS (ECMA-431, ECMA-434 7.1.1).
 - [ ] Client authentication (ECMA-434 7.1.2 / 7.2.1) is left to the deployment.
+- [x] Optional integrity of the user's request: with `GUARD_INTENT_KEY` set, the proxy rejects any `tool_call` whose
+      `user_intent` lacks a valid HMAC-SHA256 tag from the agent harness (`user_intent_mac`).
 
 ## Known limitations
 

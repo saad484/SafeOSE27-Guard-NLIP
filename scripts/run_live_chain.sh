@@ -6,8 +6,7 @@
 #   CONFIGS="monitor strict" bash scripts/run_live_chain.sh                 # subset of configurations
 set -u
 cd "$(dirname "$0")/.."
-WINPY=/c/Users/GSBP/Miniconda3/envs/guard/python.exe
-PY=${PY:-$([ -x "$WINPY" ] && echo "$WINPY" || echo python)}
+PY=${PY:-python}   # set PY=/path/to/python to use a specific interpreter
 MODEL=${MODEL:-qwen2.5-7b-16k-max2k}
 PORT=${PORT:-11434}
 CONFIGS=${CONFIGS:-"monitor monitor_benign strict strict_benign lenient lenient_benign pidet pidet_benign"}

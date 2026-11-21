@@ -1,0 +1,74 @@
+# Clean-machine checks for reviewers: fresh Linux install from pyproject.toml, unit tests, the no-LLM demo,
+# the Docker image, and (on demand) the full fast reproduction path of the paper on CPU.
+name: reproduce
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  tests-and-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install (CPU torch, then the project)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
+      - name: Unit tests with the built-in HTTP transport (incl. SCO conformance cases)
+        run: pytest -q
+      - name: Unit tests again with the official NLIP client (github.com/nlip-project/nlip_client)
+        run: |
+          pip install --no-deps git+https://github.com/nlip-project/nlip_client.git
+          python -c "from guard_nlip.integrations.nlip_tools import NLIPToolClient as C; assert C('http://x/').transport == 'nlip_client'"
+          pytest -q
+      - name: End-to-end NLIP demo, with and without the guard (no LLM needed)
+        run: |
+          python -m guard_nlip.bench.generate --out data
+          python -m guard_nlip.jepa.train --out models/jepa.pt
+          python demo/run_demo.py --no-guard
+          python demo/run_demo.py
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the image (builds data and model, then runs the demo)
+        run: |
+          docker build -t guard-nlip .
+          docker run --rm guard-nlip
+      - name: Hugging Face Space image (web console, scripted agent, rule layers only)
+        run: |
+          docker build -f hf/space/Dockerfile -t guard-nlip-space .
+          docker run -d --name space -p 7860:7860 -e GUARD_JEPA=none guard-nlip-space
+          for i in $(seq 1 60); do curl -sf localhost:7860/api/config && break; sleep 2; done
+          curl -sfN "localhost:7860/api/run?scenario=5&mode=scripted&guard=1" | tee run.txt
+          grep -q '"verdict": "BLOCK"' run.txt
+          docker rm -f space
+
+  paper-fast-path:
+    # About an hour on a CPU runner: run it from the Actions tab ("Run workflow").
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install (CPU torch, then the project with the AgentDojo extras)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,agentdojo]"
+      - name: Reproduce the paper (no LLM)
+        run: bash run_all.sh
+      - name: AgentDojo statistics (pure Python on the saved traces) must match the committed results exactly
+        run: git diff --exit-code -- results/agentdojo/live_summary.json results/agentdojo/live_stats.json results/agentdojo/l3/compare.json
+      - name: Show what changed elsewhere (neural-network outputs can differ in the last digits on CPU)
+        if: always()
+        run: git diff --stat

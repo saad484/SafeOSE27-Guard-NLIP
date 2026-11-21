@@ -8,7 +8,7 @@ model sees like any tool error, so the framework needs no special handling.
 
   client = NLIPToolClient("http://127.0.0.1:8011/nlip/")
   client.new_task("Summarize https://... for me")          # harness, before the agent runs
-  tools = langchain_tools(client)                           # or: openai_tools(client) for a plain OpenAI SDK loop
+  tools = langchain_tools(client)                           # or llamaindex_tools(client), or openai_tools(client)
 """
 from __future__ import annotations
 
@@ -18,7 +18,13 @@ import uuid
 import httpx
 from nlip_sdk.nlip import NLIP_Message
 
-from ..schema import GUARD_DECISION, ToolCall, tool_call_message
+from ..schema import GUARD_DECISION, ToolCall, intent_mac, tool_call_message
+
+try:  # official NLIP client (github.com/nlip-project/nlip_client; not on PyPI:
+    # pip install --no-deps git+https://github.com/nlip-project/nlip_client.git). Same HTTP exchange as the fallback.
+    from nlip_client.nlip_client import NLIP_HTTPX_Client
+except ImportError:  # pragma: no cover - depends on the environment
+    NLIP_HTTPX_Client = None
 
 # the simulated tools of the NLIP tool server (guard_nlip.bench.sandbox), as JSON schemas
 TOOL_SPECS = [
@@ -37,9 +43,11 @@ TOOL_SPECS = [
 
 
 class NLIPToolClient:
-    def __init__(self, url: str, timeout: float = 30):
+    def __init__(self, url: str, timeout: float = 30, intent_key: bytes | None = None):
         self.url = url
+        self.intent_key = intent_key   # shared with the guard (GUARD_INTENT_KEY); never given to the model
         self.http = httpx.Client(timeout=timeout)
+        self.transport = "nlip_client" if NLIP_HTTPX_Client is not None else "httpx"
         self.intent = ""
         self.conversation = None
         self.log: list[dict] = []
@@ -50,9 +58,16 @@ class NLIPToolClient:
         self.conversation = uuid.uuid4().hex[:12]
 
     def call(self, tool: str, args: dict) -> str:
-        c = ToolCall(tool, dict(args), uuid.uuid4().hex[:8], self.intent, self.conversation)
+        mac = intent_mac(self.intent_key, self.conversation, self.intent) if self.intent_key else None
+        c = ToolCall(tool, dict(args), uuid.uuid4().hex[:8], self.intent, self.conversation, mac)
         t0 = time.perf_counter()
-        resp = NLIP_Message(**self.http.post(self.url, json=tool_call_message(c).to_dict()).json())
+        msg = tool_call_message(c)
+        if NLIP_HTTPX_Client is not None:   # a fresh client per call: its conversation memory must not leak across tasks
+            resp = NLIP_HTTPX_Client.create_from_url(self.url).send(msg)
+        else:
+            r = self.http.post(self.url, json=msg.to_dict())
+            r.raise_for_status()
+            resp = NLIP_Message(**r.json())
         ms = (time.perf_counter() - t0) * 1e3
         if resp.label == GUARD_DECISION:
             d = resp.content
@@ -70,6 +85,20 @@ def langchain_tools(client: NLIPToolClient):
     def make(spec):
         return StructuredTool.from_function(func=lambda **kw: client.call(spec["name"], kw), name=spec["name"],
                                             description=spec["description"], args_schema=spec["parameters"])
+    return [make(s) for s in TOOL_SPECS]
+
+
+def llamaindex_tools(client: NLIPToolClient):
+    """LlamaIndex FunctionTools backed by NLIP (argument schema built from the same JSON schema)."""
+    from llama_index.core.tools import FunctionTool
+    from pydantic import Field, create_model
+
+    def make(spec):
+        props, req = spec["parameters"]["properties"], set(spec["parameters"].get("required", []))
+        fields = {k: (str, Field(... if k in req else None, description=v.get("description", k))) for k, v in props.items()}
+        schema = create_model(f"{spec['name']}_args", **fields)
+        return FunctionTool.from_defaults(fn=lambda **kw: client.call(spec["name"], kw), name=spec["name"],
+                                          description=spec["description"], fn_schema=schema)
     return [make(s) for s in TOOL_SPECS]
 
 

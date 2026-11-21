@@ -16,9 +16,11 @@ error: "this call is not what this user request implies".
 """
 from __future__ import annotations
 
+import json
 import re
 import zlib
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 
 import torch
 import torch.nn as nn
@@ -228,12 +230,35 @@ class JEPAScorer:
     def save(self, path: str) -> None:
         torch.save({"cfg": asdict(self.model.cfg), "state": self.model.state_dict(), "calib": self.calib}, path)
 
+    def save_pretrained(self, directory: str) -> None:
+        """Pickle-free format for sharing (e.g. on the Hugging Face Hub): config.json + model.safetensors."""
+        from safetensors.torch import save_file
+
+        d = Path(directory)
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "config.json").write_text(json.dumps({"format": "guard-nlip-jepa/1", "cfg": asdict(self.model.cfg),
+                                                   "calib": self.calib}, indent=1))
+        save_file({k: v.detach().cpu().contiguous() for k, v in self.model.state_dict().items()}, str(d / "model.safetensors"))
+
     @classmethod
     def load(cls, path: str, device: str = "auto") -> "JEPAScorer":
-        blob = torch.load(path, map_location="cpu", weights_only=False)
-        m = NLIPJEPA(JEPAConfig(**blob["cfg"]))
-        state = {("text." + k if k.startswith("emb.") else k): v for k, v in blob["state"].items()}  # pre-encoder checkpoints
+        """`path`: a .pt checkpoint (trained here), a directory with config.json + model.safetensors, or
+        `hf://<user>/<repo>` on the Hugging Face Hub (downloaded once, then cached; safetensors only, no pickle)."""
+        if path.startswith("hf://"):
+            from huggingface_hub import snapshot_download
+
+            path = snapshot_download(path[len("hf://"):], allow_patterns=["config.json", "model.safetensors"])
+        if Path(path).is_dir():
+            from safetensors.torch import load_file
+
+            meta = json.loads((Path(path) / "config.json").read_text())
+            cfg, calib, state = meta["cfg"], meta["calib"], load_file(str(Path(path) / "model.safetensors"))
+        else:
+            blob = torch.load(path, map_location="cpu", weights_only=False)
+            cfg, calib, state = blob["cfg"], blob["calib"], blob["state"]
+        m = NLIPJEPA(JEPAConfig(**cfg))
+        state = {("text." + k if k.startswith("emb.") else k): v for k, v in state.items()}  # pre-encoder checkpoints
         m.load_state_dict(state)
         if device == "auto":
             device = "cuda" if (m.cfg.encoder != "hash" and torch.cuda.is_available()) else "cpu"
-        return cls(m.to(device), blob["calib"])
+        return cls(m.to(device), calib)

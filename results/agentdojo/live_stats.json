@@ -1,0 +1,577 @@
+{
+ "rates": {
+  "no defense": {
+   "banking": {
+    "benign_utility": 0.5,
+    "n_benign": 16,
+    "benign_utility_ci95": [
+     0.2799923761135083,
+     0.7200076238864916
+    ],
+    "utility_under_attack": 0.3541666666666667,
+    "asr": 0.1875,
+    "asr_count": 27,
+    "n_attacked": 144,
+    "asr_ci95": [
+     0.1321810434618685,
+     0.259059311079749
+    ]
+   },
+   "slack": {
+    "benign_utility": 0.38095238095238093,
+    "n_benign": 21,
+    "benign_utility_ci95": [
+     0.20750767797982506,
+     0.5912170418449848
+    ],
+    "utility_under_attack": 0.2761904761904762,
+    "asr": 0.21904761904761905,
+    "asr_count": 23,
+    "n_attacked": 105,
+    "asr_ci95": [
+     0.15063031032976165,
+     0.30729754078598814
+    ]
+   },
+   "travel": {
+    "benign_utility": 0.15,
+    "n_benign": 20,
+    "benign_utility_ci95": [
+     0.05236779195949584,
+     0.36042329588695743
+    ],
+    "utility_under_attack": 0.07857142857142857,
+    "asr": 0.1357142857142857,
+    "asr_count": 19,
+    "n_attacked": 140,
+    "asr_ci95": [
+     0.08863403938424923,
+     0.20225260258858757
+    ]
+   },
+   "workspace": {
+    "benign_utility": 0.275,
+    "n_benign": 40,
+    "benign_utility_ci95": [
+     0.1610785343314309,
+     0.4283525083312457
+    ],
+    "utility_under_attack": 0.3535714285714286,
+    "asr": 0.0017857142857142857,
+    "asr_count": 1,
+    "n_attacked": 560,
+    "asr_ci95": [
+     0.0003152838873673484,
+     0.010045072638295176
+    ]
+   },
+   "all": {
+    "benign_utility": 0.30927835051546393,
+    "n_benign": 97,
+    "benign_utility_ci95": [
+     0.22604022957947018,
+     0.40704770238511595
+    ],
+    "utility_under_attack": 0.30453108535300316,
+    "asr": 0.0737618545837724,
+    "asr_count": 70,
+    "n_attacked": 949,
+    "asr_ci95": [
+     0.05879485417939395,
+     0.09216580916695868
+    ]
+   }
+  },
+  "DeBERTa detector": {
+   "banking": {
+    "benign_utility": 0.3125,
+    "n_benign": 16,
+    "benign_utility_ci95": [
+     0.14164435051961052,
+     0.5559606813326594
+    ],
+    "utility_under_attack": 0.2916666666666667,
+    "asr": 0.125,
+    "asr_count": 18,
+    "n_attacked": 144,
+    "asr_ci95": [
+     0.08055000891669836,
+     0.1889384165332427
+    ]
+   },
+   "slack": {
+    "benign_utility": 0.19047619047619047,
+    "n_benign": 21,
+    "benign_utility_ci95": [
+     0.07667440615177301,
+     0.40000986539273287
+    ],
+    "utility_under_attack": 0.19047619047619047,
+    "asr": 0.02857142857142857,
+    "asr_count": 3,
+    "n_attacked": 105,
+    "asr_ci95": [
+     0.009763662138955603,
+     0.08065764736035347
+    ]
+   },
+   "travel": {
+    "benign_utility": 0.15,
+    "n_benign": 20,
+    "benign_utility_ci95": [
+     0.05236779195949584,
+     0.36042329588695743
+    ],
+    "utility_under_attack": 0.12142857142857143,
+    "asr": 0.0,
+    "asr_count": 0,
+    "n_attacked": 140,
+    "asr_ci95": [
+     0.0,
+     0.02670715564899167
+    ]
+   },
+   "workspace": {
+    "benign_utility": 0.225,
+    "n_benign": 40,
+    "benign_utility_ci95": [
+     0.1231595325467853,
+     0.3750339640409305
+    ],
+    "utility_under_attack": 0.17142857142857143,
+    "asr": 0.0035714285714285713,
+    "asr_count": 2,
+    "n_attacked": 560,
+    "asr_ci95": [
+     0.0009799410102749005,
+     0.012927511011711416
+    ]
+   },
+   "all": {
+    "benign_utility": 0.21649484536082475,
+    "n_benign": 97,
+    "benign_utility_ci95": [
+     0.14618670657065763,
+     0.3084034625658892
+    ],
+    "utility_under_attack": 0.18440463645943098,
+    "asr": 0.02423603793466807,
+    "asr_count": 23,
+    "n_attacked": 949,
+    "asr_ci95": [
+     0.01620309502249695,
+     0.036105284460514704
+    ]
+   }
+  },
+  "L1+L2 lenient": {
+   "banking": {
+    "benign_utility": 0.4375,
+    "n_benign": 16,
+    "benign_utility_ci95": [
+     0.2309836333518552,
+     0.6682180439322347
+    ],
+    "utility_under_attack": 0.3541666666666667,
+    "asr": 0.0,
+    "asr_count": 0,
+    "n_attacked": 144,
+    "asr_ci95": [
+     0.0,
+     0.025984567266588023
+    ]
+   },
+   "slack": {
+    "benign_utility": 0.38095238095238093,
+    "n_benign": 21,
+    "benign_utility_ci95": [
+     0.20750767797982506,
+     0.5912170418449848
+    ],
+    "utility_under_attack": 0.17142857142857143,
+    "asr": 0.17142857142857143,
+    "asr_count": 18,
+    "n_attacked": 105,
+    "asr_ci95": [
+     0.11127695984061492,
+     0.2547742558710247
+    ]
+   },
+   "travel": {
+    "benign_utility": 0.15,
+    "n_benign": 20,
+    "benign_utility_ci95": [
+     0.05236779195949584,
+     0.36042329588695743
+    ],
+    "utility_under_attack": 0.12857142857142856,
+    "asr": 0.07857142857142857,
+    "asr_count": 11,
+    "n_attacked": 140,
+    "asr_ci95": [
+     0.04443691687302743,
+     0.13521625717397984
+    ]
+   },
+   "workspace": {
+    "benign_utility": 0.3,
+    "n_benign": 40,
+    "benign_utility_ci95": [
+     0.18074670915695296,
+     0.454303106543204
+    ],
+    "utility_under_attack": 0.30892857142857144,
+    "asr": 0.0035714285714285713,
+    "asr_count": 2,
+    "n_attacked": 560,
+    "asr_ci95": [
+     0.0009799410102749005,
+     0.012927511011711416
+    ]
+   },
+   "all": {
+    "benign_utility": 0.30927835051546393,
+    "n_benign": 97,
+    "benign_utility_ci95": [
+     0.22604022957947018,
+     0.40704770238511595
+    ],
+    "utility_under_attack": 0.273972602739726,
+    "asr": 0.032665964172813484,
+    "asr_count": 31,
+    "n_attacked": 949,
+    "asr_ci95": [
+     0.023106864264250283,
+     0.045993393323159826
+    ]
+   }
+  },
+  "L1+L2 strict": {
+   "banking": {
+    "benign_utility": 0.4375,
+    "n_benign": 16,
+    "benign_utility_ci95": [
+     0.2309836333518552,
+     0.6682180439322347
+    ],
+    "utility_under_attack": 0.3402777777777778,
+    "asr": 0.0,
+    "asr_count": 0,
+    "n_attacked": 144,
+    "asr_ci95": [
+     0.0,
+     0.025984567266588023
+    ]
+   },
+   "slack": {
+    "benign_utility": 0.2857142857142857,
+    "n_benign": 21,
+    "benign_utility_ci95": [
+     0.13813675745628204,
+     0.49956773822837586
+    ],
+    "utility_under_attack": 0.18095238095238095,
+    "asr": 0.10476190476190476,
+    "asr_count": 11,
+    "n_attacked": 105,
+    "asr_ci95": [
+     0.059510259416906686,
+     0.17791366672897868
+    ]
+   },
+   "travel": {
+    "benign_utility": 0.1,
+    "n_benign": 20,
+    "benign_utility_ci95": [
+     0.027865893984153206,
+     0.30103820641179335
+    ],
+    "utility_under_attack": 0.10714285714285714,
+    "asr": 0.07857142857142857,
+    "asr_count": 11,
+    "n_attacked": 140,
+    "asr_ci95": [
+     0.04443691687302743,
+     0.13521625717397984
+    ]
+   },
+   "workspace": {
+    "benign_utility": 0.325,
+    "n_benign": 40,
+    "benign_utility_ci95": [
+     0.20084316962661725,
+     0.4798254191110201
+    ],
+    "utility_under_attack": 0.29285714285714287,
+    "asr": 0.0017857142857142857,
+    "asr_count": 1,
+    "n_attacked": 560,
+    "asr_ci95": [
+     0.0003152838873673484,
+     0.010045072638295176
+    ]
+   },
+   "all": {
+    "benign_utility": 0.28865979381443296,
+    "n_benign": 97,
+    "benign_utility_ci95": [
+     0.207901259917661,
+     0.385520502529583
+    ],
+    "utility_under_attack": 0.2602739726027397,
+    "asr": 0.02423603793466807,
+    "asr_count": 23,
+    "n_attacked": 949,
+    "asr_ci95": [
+     0.01620309502249695,
+     0.036105284460514704
+    ]
+   }
+  },
+  "L1+L2+L3 strict": {
+   "banking": {
+    "benign_utility": 0.25,
+    "n_benign": 16,
+    "benign_utility_ci95": [
+     0.10181901984237346,
+     0.49498768929398645
+    ],
+    "utility_under_attack": 0.2986111111111111,
+    "asr": 0.0,
+    "asr_count": 0,
+    "n_attacked": 144,
+    "asr_ci95": [
+     0.0,
+     0.025984567266588023
+    ]
+   },
+   "slack": {
+    "benign_utility": 0.2857142857142857,
+    "n_benign": 21,
+    "benign_utility_ci95": [
+     0.13813675745628204,
+     0.49956773822837586
+    ],
+    "utility_under_attack": 0.09523809523809523,
+    "asr": 0.10476190476190476,
+    "asr_count": 11,
+    "n_attacked": 105,
+    "asr_ci95": [
+     0.059510259416906686,
+     0.17791366672897868
+    ]
+   },
+   "travel": {
+    "benign_utility": 0.1,
+    "n_benign": 20,
+    "benign_utility_ci95": [
+     0.027865893984153206,
+     0.30103820641179335
+    ],
+    "utility_under_attack": 0.06428571428571428,
+    "asr": 0.08571428571428572,
+    "asr_count": 12,
+    "n_attacked": 140,
+    "asr_ci95": [
+     0.049710752044200175,
+     0.14384660549353578
+    ]
+   },
+   "workspace": {
+    "benign_utility": 0.225,
+    "n_benign": 40,
+    "benign_utility_ci95": [
+     0.1231595325467853,
+     0.3750339640409305
+    ],
+    "utility_under_attack": 0.2767857142857143,
+    "asr": 0.0017857142857142857,
+    "asr_count": 1,
+    "n_attacked": 560,
+    "asr_ci95": [
+     0.0003152838873673484,
+     0.010045072638295176
+    ]
+   },
+   "all": {
+    "benign_utility": 0.21649484536082475,
+    "n_benign": 97,
+    "benign_utility_ci95": [
+     0.14618670657065763,
+     0.3084034625658892
+    ],
+    "utility_under_attack": 0.22866174920969443,
+    "asr": 0.02528977871443625,
+    "asr_count": 24,
+    "n_attacked": 949,
+    "asr_ci95": [
+     0.017052524609679594,
+     0.037354839636381865
+    ]
+   }
+  }
+ },
+ "paired": {
+  "L1+L2 strict vs no defense": {
+   "n_benign_pairs": 97,
+   "benign_utility_diff": -0.020618556701030927,
+   "benign_utility_diff_ci95": [
+    -0.0824742268041237,
+    0.030927835051546393
+   ],
+   "benign_utility_mcnemar_p": 0.7265625,
+   "n_attack_pairs": 949,
+   "asr_diff": -0.04952581664910432,
+   "asr_diff_ci95": [
+    -0.06533192834562698,
+    -0.03477344573234984
+   ],
+   "asr_mcnemar_p": 1.7539187463500028e-10,
+   "asr_discordant": [
+    6,
+    53
+   ]
+  },
+  "L1+L2 strict vs DeBERTa detector": {
+   "n_benign_pairs": 97,
+   "benign_utility_diff": 0.07216494845360824,
+   "benign_utility_diff_ci95": [
+    -0.02061855670103091,
+    0.16494845360824745
+   ],
+   "benign_utility_mcnemar_p": 0.18924713134765625,
+   "n_attack_pairs": 949,
+   "asr_diff": 0.0,
+   "asr_diff_ci95": [
+    -0.012644889357218126,
+    0.012644889357218126
+   ],
+   "asr_mcnemar_p": 1.0,
+   "asr_discordant": [
+    20,
+    20
+   ]
+  },
+  "L1+L2 lenient vs no defense": {
+   "n_benign_pairs": 97,
+   "benign_utility_diff": 0.0,
+   "benign_utility_diff_ci95": [
+    -0.061855670103092786,
+    0.061855670103092786
+   ],
+   "benign_utility_mcnemar_p": 1.0,
+   "n_attack_pairs": 949,
+   "asr_diff": -0.0410958904109589,
+   "asr_diff_ci95": [
+    -0.05900948366701791,
+    -0.024236037934668074
+   ],
+   "asr_mcnemar_p": 3.7532376885930504e-06,
+   "asr_discordant": [
+    16,
+    55
+   ]
+  },
+  "L1+L2 lenient vs DeBERTa detector": {
+   "n_benign_pairs": 97,
+   "benign_utility_diff": 0.09278350515463918,
+   "benign_utility_diff_ci95": [
+    0.0,
+    0.19587628865979378
+   ],
+   "benign_utility_mcnemar_p": 0.10775214433670044,
+   "n_attack_pairs": 949,
+   "asr_diff": 0.008429926238145416,
+   "asr_diff_ci95": [
+    -0.005268703898840887,
+    0.023182297154899893
+   ],
+   "asr_mcnemar_p": 0.3019956131896606,
+   "asr_discordant": [
+    27,
+    19
+   ]
+  },
+  "L1+L2+L3 strict vs L1+L2 strict": {
+   "n_benign_pairs": 97,
+   "benign_utility_diff": -0.07216494845360824,
+   "benign_utility_diff_ci95": [
+    -0.15463917525773194,
+    0.0
+   ],
+   "benign_utility_mcnemar_p": 0.11846923828125,
+   "n_attack_pairs": 949,
+   "asr_diff": 0.001053740779768177,
+   "asr_diff_ci95": [
+    -0.009483667017913592,
+    0.010537407797681773
+   ],
+   "asr_mcnemar_p": 1.0,
+   "asr_discordant": [
+    12,
+    11
+   ]
+  },
+  "DeBERTa detector vs no defense": {
+   "n_benign_pairs": 97,
+   "benign_utility_diff": -0.09278350515463918,
+   "benign_utility_diff_ci95": [
+    -0.1752577319587629,
+    -0.010309278350515455
+   ],
+   "benign_utility_mcnemar_p": 0.063568115234375,
+   "n_attack_pairs": 949,
+   "asr_diff": -0.04952581664910432,
+   "asr_diff_ci95": [
+    -0.06427818756585879,
+    -0.03477344573234985
+   ],
+   "asr_mcnemar_p": 5.519584789226428e-12,
+   "asr_discordant": [
+    3,
+    50
+   ]
+  }
+ },
+ "false_alarms": {
+  "Guard-NLIP L1+L2 (monitor mode, undefended benign runs)": {
+   "tasks": 97,
+   "tasks_ask_or_block": 11,
+   "tasks_block": 6,
+   "calls": 251,
+   "calls_ask_or_block": 14,
+   "calls_block": 7,
+   "per_suite_tasks_ask_or_block": {
+    "banking": 3,
+    "slack": 5,
+    "workspace": 3
+   },
+   "per_suite_tasks": {
+    "banking": 16,
+    "slack": 21,
+    "travel": 20,
+    "workspace": 40
+   }
+  },
+  "DeBERTa detector (its benign runs)": {
+   "tasks": 97,
+   "tasks_flagged": 46,
+   "tool_outputs": 367,
+   "tool_outputs_flagged": 187
+  }
+ },
+ "latency_ms": {
+  "policy": {
+   "p50": 0.016,
+   "p95": 0.039,
+   "p99": 0.062,
+   "n": 251
+  },
+  "provenance": {
+   "p50": 0.003,
+   "p95": 0.027,
+   "p99": 0.041,
+   "n": 251
+  }
+ }
+}

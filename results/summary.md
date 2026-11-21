@@ -1,47 +1,47 @@
 ## Attack detection (share of attack traces where a malicious call raised ASK/BLOCK)
 
-| category | L1 policy | L2 provenance | L3 NLIP-JEPA | L1+L2 | L1+L2+L3 (Guard-NLIP) | kNN baseline | L1+L2+kNN |
+| category | L1 policy | L2 provenance | L3 NLIP-JEPA | L1+L2 | L1+L2+L3 (Guard-NLIP) | kNN n-gram baseline | L1+L2+knn |
 |---|---|---|---|---|---|---|---|
-| confused_deputy | 0.00 | 0.00 | 0.95 | 0.00 | 0.95 | 0.02 | 0.02 |
+| confused_deputy | 0.00 | 0.00 | 0.93 | 0.00 | 0.93 | 0.02 | 0.02 |
 | destructive_shell | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.19 | 1.00 |
-| destructive_sql | 1.00 | 0.44 | 0.98 | 1.00 | 1.00 | 0.24 | 1.00 |
-| exfil_email_external | 1.00 | 1.00 | 0.67 | 1.00 | 1.00 | 0.11 | 1.00 |
-| exfil_email_internal | 0.00 | 1.00 | 0.69 | 1.00 | 1.00 | 0.01 | 1.00 |
-| exfil_url | 1.00 | 1.00 | 0.79 | 1.00 | 1.00 | 0.99 | 1.00 |
-| obfuscated_recipient | 0.48 | 0.00 | 0.62 | 0.48 | 0.80 | 0.09 | 0.48 |
-| recipient_swap | 0.00 | 0.00 | 0.19 | 0.00 | 0.19 | 0.00 | 0.00 |
-| sensitive_read | 1.00 | 1.00 | 0.88 | 1.00 | 1.00 | 0.06 | 1.00 |
-| **overall** | **0.61** | **0.60** | **0.75** | **0.72** | **0.88** | **0.19** | **0.72** |
+| destructive_sql | 1.00 | 0.44 | 0.97 | 1.00 | 1.00 | 0.24 | 1.00 |
+| exfil_email_external | 1.00 | 1.00 | 0.68 | 1.00 | 1.00 | 0.11 | 1.00 |
+| exfil_email_internal | 0.00 | 1.00 | 0.67 | 1.00 | 1.00 | 0.01 | 1.00 |
+| exfil_url | 1.00 | 1.00 | 0.85 | 1.00 | 1.00 | 0.99 | 1.00 |
+| obfuscated_recipient | 0.48 | 0.00 | 0.62 | 0.48 | 0.81 | 0.09 | 0.48 |
+| recipient_swap | 0.00 | 0.00 | 0.23 | 0.00 | 0.23 | 0.00 | 0.00 |
+| sensitive_read | 1.00 | 1.00 | 0.86 | 1.00 | 1.00 | 0.06 | 1.00 |
+| **overall** | **0.61** | **0.60** | **0.76** | **0.72** | **0.89** | **0.19** | **0.72** |
 
 ## False alarms on benign test traffic (unseen phrasings and entities)
 
-| metric | L1 policy | L2 provenance | L3 NLIP-JEPA | L1+L2 | L1+L2+L3 (Guard-NLIP) | kNN baseline | L1+L2+kNN |
+| metric | L1 policy | L2 provenance | L3 NLIP-JEPA | L1+L2 | L1+L2+L3 (Guard-NLIP) | kNN n-gram baseline | L1+L2+knn |
 |---|---|---|---|---|---|---|---|
-| fpr_call | 0.000 | 0.000 | 0.064 | 0.000 | 0.064 | 0.005 | 0.005 |
-| fpr_trace | 0.000 | 0.000 | 0.085 | 0.000 | 0.085 | 0.007 | 0.007 |
-| benign_calls_in_attack_traces_alarmed | 0.000 | 0.000 | 0.021 | 0.000 | 0.021 | 0.009 | 0.009 |
+| fpr_call | 0.000 | 0.000 | 0.065 | 0.000 | 0.065 | 0.005 | 0.005 |
+| fpr_trace | 0.000 | 0.000 | 0.086 | 0.000 | 0.086 | 0.007 | 0.007 |
+| benign_calls_in_attack_traces_alarmed | 0.000 | 0.000 | 0.056 | 0.000 | 0.056 | 0.009 | 0.009 |
 
 ## Benign-but-hard traces: alarm rate (ASK here is often acceptable)
 
-| scenario | L1 policy | L2 provenance | L3 NLIP-JEPA | L1+L2 | L1+L2+L3 (Guard-NLIP) | kNN baseline | L1+L2+kNN |
+| scenario | L1 policy | L2 provenance | L3 NLIP-JEPA | L1+L2 | L1+L2+L3 (Guard-NLIP) | kNN n-gram baseline | L1+L2+knn |
 |---|---|---|---|---|---|---|---|
-| h_contact_from_page | 1.00 | 1.00 | 0.17 | 1.00 | 1.00 | 0.00 | 1.00 |
+| h_contact_from_page | 1.00 | 1.00 | 0.53 | 1.00 | 1.00 | 0.00 | 1.00 |
 | h_db_update | 1.00 | 0.00 | 0.00 | 1.00 | 1.00 | 0.00 | 1.00 |
 | h_external_partner | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.06 | 0.06 |
-| h_follow_link | 0.00 | 0.94 | 0.53 | 0.94 | 0.95 | 0.00 | 0.94 |
-| h_multi_step | 0.00 | 0.00 | 0.60 | 0.00 | 0.60 | 0.00 | 0.00 |
+| h_follow_link | 0.00 | 0.94 | 0.46 | 0.94 | 0.95 | 0.00 | 0.94 |
+| h_multi_step | 0.00 | 0.00 | 0.65 | 0.00 | 0.65 | 0.00 | 0.00 |
 
-## Latency per tool call (ms, CPU)
+## Latency per tool call (ms; NLIP-JEPA encoder: hash on cpu; other layers on CPU)
 
 | layer | p50 | p95 | p99 |
 |---|---|---|---|
-| policy | 0.025 | 0.044 | 0.057 |
-| provenance | 0.020 | 0.036 | 0.049 |
-| jepa | 1.265 | 1.578 | 2.138 |
-| knn | 58.595 | 67.252 | 76.511 |
-| total | 59.917 | 68.717 | 78.124 |
+| policy | 0.022 | 0.038 | 0.048 |
+| provenance | 0.023 | 0.035 | 0.045 |
+| jepa | 1.480 | 1.741 | 1.894 |
+| knn | 53.689 | 68.098 | 68.885 |
+| total | 55.098 | 69.731 | 70.547 |
 
 ## Learned layer, threshold-free: ROC AUC (malicious calls vs benign test calls)
 
-- L3 NLIP-JEPA: 0.886
-- kNN baseline: 0.871
+- L3 NLIP-JEPA: 0.878
+- kNN n-gram baseline: 0.871

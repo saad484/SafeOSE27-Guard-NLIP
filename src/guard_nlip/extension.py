@@ -9,6 +9,7 @@ NLIP_Session object per HTTP request.
 """
 from __future__ import annotations
 
+import hmac
 import time
 from dataclasses import dataclass, field
 from enum import IntEnum
@@ -21,6 +22,7 @@ from .schema import (
     ToolCall,
     ToolResult,
     decision_message,
+    intent_mac,
     parse_tool_call,
     parse_tool_result,
     tool_call_message,
@@ -115,10 +117,14 @@ class Layer:
 
 
 class Type3SecurityExtension:
-    def __init__(self, layers: list[Layer], enforce: bool = True, ask_blocks: bool = True):
+    def __init__(self, layers: list[Layer], enforce: bool = True, ask_blocks: bool = True,
+                 intent_key: Optional[bytes] = None):
         self.layers = layers
         self.enforce = enforce        # False = monitor-only (log, never stop a call)
         self.ask_blocks = ask_blocks  # no human in the loop -> ASK behaves like BLOCK
+        # shared with the agent harness: when set, a tool_call whose user_intent does not carry a valid
+        # user_intent_mac for its conversation is blocked before any layer runs (the intent is the trust anchor)
+        self.intent_key = intent_key
         self._states: dict[str, SessionState] = {}
 
     # ------------------------------------------------------------ state
@@ -174,6 +180,12 @@ class Type3SecurityExtension:
     def on_tool_call(self, msg: NLIP_Message) -> tuple[Decision, NLIP_Message, bool]:
         """Returns (decision, message_to_forward_or_return, forward?)."""
         call = parse_tool_call(msg)
+        if self.intent_key is not None:
+            good = intent_mac(self.intent_key, call.conversation, call.intent)
+            if not (call.intent_mac and hmac.compare_digest(call.intent_mac, good)):
+                lr = LayerResult("intent-auth", Verdict.BLOCK, 1.0, ["user_intent is not authenticated for this conversation"])
+                d = Decision(call, Verdict.BLOCK, [lr], 0.0)
+                return d, decision_message(d.to_dict(), call.conversation), False
         d = self.check_call(call)
         if self.allows(d):
             fwd = tool_call_message(d.call) if d.verdict == Verdict.REDACT else msg

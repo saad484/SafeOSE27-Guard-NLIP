@@ -24,3 +24,9 @@ results/agentdojo/l3d/models/
 results/agentdojo/l3d/docs.jsonl
 results/agentdojo/l3d/*_scores.jsonl
 results/agentdojo/l3d/deberta_scores.json
+
+# paper build outputs (Overleaf compiles from source)
+paper/main.pdf
+paper/guard-nlip-overleaf.zip
+paper/figures/results.png
+paper/review/

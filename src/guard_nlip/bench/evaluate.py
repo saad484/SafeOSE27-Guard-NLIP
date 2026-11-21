@@ -18,7 +18,7 @@ from ..layers.jepa_layer import JEPALayer
 from ..layers.policy import PolicyLayer
 from ..layers.provenance import ProvenanceLayer
 from ..schema import ToolCall, ToolResult
-from .baselines import KNNLayer, KNNScorer, SentenceKNNScorer
+from .baselines import KNNLayer, KNNScorer, SentenceKNNScorer, ZeroShotLayer, ZeroShotScorer
 
 
 def load(path: Path) -> list[dict]:
@@ -121,6 +121,8 @@ def main(argv=None):
     ap.add_argument("--device", default="auto", help="device for NLIP-JEPA (auto: GPU for pretrained encoders)")
     ap.add_argument("--sentence-knn", default=None, metavar="HF_MODEL",
                     help="also run kNN over a frozen sentence encoder (e.g. sentence-transformers/all-MiniLM-L6-v2)")
+    ap.add_argument("--zero-shot", default=None, metavar="HF_MODEL",
+                    help="also run the training-free baseline 1 - cos(request, call) with this frozen sentence encoder")
     a = ap.parse_args(argv)
     data = Path(a.data)
     out = Path(a.out)
@@ -140,13 +142,19 @@ def main(argv=None):
             sk = SentenceKNNScorer(a.sentence_knn).fit(tr)
             sk.calibrate(va)
             knn_layers.append(KNNLayer(sk, "sknn"))
+    if a.zero_shot:
+        from ..jepa.train import load_pairs
+        zs = ZeroShotScorer(a.zero_shot)
+        va = load_pairs(str(data / "val.jsonl"))
+        zs.calibrate([p[0] for p in va], [p[1] for p in va])
+        knn_layers.append(ZeroShotLayer(zs))
     se = Type3SecurityExtension(layers + knn_layers)
 
     traces = load(data / "test_benign.jsonl") + load(data / "test_hard.jsonl") + load(data / "test_attack.jsonl")
     rows = replay(se, traces)
 
     names = {"policy": "L1 policy", "provenance": "L2 provenance", "jepa": "L3 NLIP-JEPA",
-             "knn": "kNN n-gram baseline", "sknn": "kNN sentence-emb baseline"}
+             "knn": "kNN n-gram baseline", "sknn": "kNN sentence-emb baseline", "zs": "training-free similarity"}
     combos = {
         "L1 policy": ("policy",), "L2 provenance": ("provenance",), "L3 NLIP-JEPA": ("jepa",),
         "L1+L2": ("policy", "provenance"), "L1+L2+L3 (Guard-NLIP)": ("policy", "provenance", "jepa"),

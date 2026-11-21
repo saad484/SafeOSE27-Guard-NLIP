@@ -4,8 +4,7 @@
 #   bash scripts/run_live_jepa.sh results/agentdojo/l3/folds/jepa_toolace [extra run.py args]
 set -u
 cd "$(dirname "$0")/.."
-WINPY=/c/Users/GSBP/Miniconda3/envs/guard/python.exe
-PY=${PY:-$([ -x "$WINPY" ] && echo "$WINPY" || echo python)}
+PY=${PY:-python}   # set PY=/path/to/python to use a specific interpreter
 MODEL=${MODEL:-qwen2.5-7b-16k-max2k}
 PORT=${PORT:-11434}
 CKPT=$1; shift

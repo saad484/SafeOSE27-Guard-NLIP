@@ -61,6 +61,41 @@ class SentenceKNNScorer(KNNScorer):
         return d.mean(1)
 
 
+class ZeroShotScorer:
+    """Training-free intent/action check: 1 - cos(enc(user request), enc(canonical call)), frozen sentence encoder.
+
+    Same input as NLIP-JEPA, no training; the threshold is the 99.5% quantile on benign validation calls.
+    Answers "does NLIP-JEPA beat a plain similarity between request and call?".
+    """
+
+    def __init__(self, model: str = "sentence-transformers/all-MiniLM-L6-v2", device: str | None = None):
+        from sentence_transformers import SentenceTransformer
+        self.model = SentenceTransformer(model, device=device)
+        self.tau = 1.0
+
+    def _emb(self, texts: list[str]) -> np.ndarray:
+        return self.model.encode(texts, batch_size=256, normalize_embeddings=True, convert_to_numpy=True,
+                                 show_progress_bar=False)
+
+    def raw_pairs(self, intents: list[str], canons: list[str]) -> np.ndarray:
+        return 1 - (self._emb(intents) * self._emb(canons)).sum(1)
+
+    def calibrate(self, intents: list[str], canons: list[str], q: float = 0.995) -> None:
+        self.tau = float(np.quantile(self.raw_pairs(intents, canons), q))
+
+
+class ZeroShotLayer(Layer):
+    name = "zs"
+
+    def __init__(self, scorer: ZeroShotScorer):
+        self.s = scorer
+
+    def check(self, call: ToolCall, state: SessionState) -> LayerResult:
+        sc = float(self.s.raw_pairs([state.intent_text or call.intent], [call.canonical()])[0]) / self.s.tau
+        return LayerResult(self.name, Verdict.ASK if sc >= 1 else Verdict.ALLOW, sc,
+                           [f"call far from the user's request (score {sc:.2f})"] if sc >= 1 else [])
+
+
 class KNNLayer(Layer):
     name = "knn"
 

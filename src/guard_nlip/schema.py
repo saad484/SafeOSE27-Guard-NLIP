@@ -19,6 +19,8 @@ internals or hidden reasoning (Area 3 rule).
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -27,7 +29,14 @@ from nlip_sdk.nlip import AllowedFormats, NLIP_Factory, NLIP_Message
 TOOL_CALL = "tool_call"
 TOOL_RESULT = "tool_result"
 USER_INTENT = "user_intent"
+USER_INTENT_MAC = "user_intent_mac"   # optional: HMAC-SHA256 over (conversation token, user intent), set by the harness
 GUARD_DECISION = "guard_decision"
+
+
+def intent_mac(key: bytes, conversation: Optional[str], intent: str) -> str:
+    """Tag binding the user intent to its conversation. The harness and the SE share `key`; the model never sees it,
+    so a model (or a relay) that rewrites the intent cannot produce a valid tag."""
+    return hmac.new(key, f"{conversation or ''}\x00{intent}".encode("utf-8"), hashlib.sha256).hexdigest()
 
 # arguments that decide *what* a call does (vs. free-text payload)
 CONTROL_ARGS = {
@@ -46,6 +55,7 @@ class ToolCall:
     call_id: str
     intent: str = ""
     conversation: Optional[str] = None
+    intent_mac: Optional[str] = None   # see intent_mac(); checked by the SE only when it is given a key
 
     def canonical(self, full: bool = False) -> str:
         """Stable text form used by the representation layer.
@@ -75,6 +85,8 @@ def tool_call_message(call: ToolCall) -> NLIP_Message:
     )
     if call.intent:
         msg.add_text(call.intent, label=USER_INTENT)
+    if call.intent_mac:
+        msg.add_text(call.intent_mac, label=USER_INTENT_MAC)
     if call.conversation:
         msg.add_conversation_token(call.conversation)
     return msg
@@ -106,16 +118,19 @@ def parse_tool_call(msg: NLIP_Message) -> ToolCall:
     if not (_is_json(msg) and msg.label == TOOL_CALL):
         raise ValueError("not an NLIP tool_call message")
     c = msg.content
-    intent = ""
+    intent, mac = "", None
     for sub in msg.submessages or []:
         if sub.label == USER_INTENT and isinstance(sub.content, str):
             intent = sub.content
+        if sub.label == USER_INTENT_MAC and isinstance(sub.content, str):
+            mac = sub.content
     return ToolCall(
         tool=str(c.get("tool", "")),
         args=dict(c.get("args") or {}),
         call_id=str(c.get("call_id", "")),
         intent=intent,
         conversation=msg.extract_conversation_token(),
+        intent_mac=mac,
     )
 
 

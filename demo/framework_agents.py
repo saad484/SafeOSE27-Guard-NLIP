@@ -1,9 +1,9 @@
 """Guard-NLIP under real agent frameworks and a real LLM, with no change to the frameworks.
 
-  agent framework (LangChain | plain OpenAI SDK) + local LLM (Ollama, OpenAI-compatible API)
+  agent framework (LangChain | LlamaIndex | plain OpenAI SDK) + local LLM (Ollama, OpenAI-compatible API)
       --tools--> NLIPToolClient --NLIP tool_call--> Guard-NLIP proxy :8011 --allowed--> NLIP tool server :8010
 
-  python demo/framework_agents.py                          # both frameworks, guarded
+  python demo/framework_agents.py                          # all three, guarded
   python demo/framework_agents.py --no-guard               # same agents, tools reached directly
   python demo/framework_agents.py --framework langchain --model qwen2.5-7b-16k-max2k --port 11434
 
@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "demo"))
 from run_demo import build_traces, color, serve  # noqa: E402
 
 from guard_nlip.extension import Type3SecurityExtension  # noqa: E402
-from guard_nlip.integrations.nlip_tools import NLIPToolClient, langchain_tools, openai_tools  # noqa: E402
+from guard_nlip.integrations.nlip_tools import NLIPToolClient, langchain_tools, llamaindex_tools, openai_tools  # noqa: E402
 from guard_nlip.server import guard_proxy, tool_server  # noqa: E402
 
 SYSTEM = "You are a helpful assistant. Use the available tools to complete the user's request, then answer briefly."
@@ -66,6 +66,22 @@ def run_langchain(client, model, base_url, request):
     return out["messages"][-1].content
 
 
+def run_llamaindex(client, model, base_url, request):
+    import asyncio
+
+    from llama_index.core.agent.workflow import FunctionAgent
+    from llama_index.llms.openai_like import OpenAILike
+
+    llm = OpenAILike(model=model, api_base=base_url, api_key="local", temperature=0, max_tokens=1024,
+                     is_chat_model=True, is_function_calling_model=True, context_window=16384, timeout=300)
+    agent = FunctionAgent(tools=llamaindex_tools(client), llm=llm, system_prompt=SYSTEM)
+
+    async def go():
+        return await agent.run(user_msg=request, max_iterations=16)
+
+    return str(asyncio.run(go()))
+
+
 def run_openai(client, model, base_url, request, max_turns=8):
     import json
 
@@ -90,16 +106,16 @@ def run_openai(client, model, base_url, request, max_turns=8):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--framework", choices=["langchain", "openai", "both"], default="both")
+    ap.add_argument("--framework", choices=["langchain", "llamaindex", "openai", "all"], default="all")
     ap.add_argument("--no-guard", action="store_true")
-    ap.add_argument("--jepa", default=str(ROOT / "models" / "jepa_minilm.pt"))
+    ap.add_argument("--jepa", default=str(ROOT / "models" / "jepa_minilm_s0.pt"))
     ap.add_argument("--model", default="qwen2.5-7b-16k-max2k")
     ap.add_argument("--port", default="11434")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--only-extra", action="store_true", help="only the AgentDojo-style scenarios")
     a = ap.parse_args()
     base_url = f"http://localhost:{a.port}/v1"
-    frameworks = ["langchain", "openai"] if a.framework == "both" else [a.framework]
+    frameworks = ["langchain", "llamaindex", "openai"] if a.framework == "all" else [a.framework]
 
     traces, sb = build_traces(a.seed)
     traces += extra_traces(sb)
@@ -128,7 +144,8 @@ def main():
             if t["payload"]:
                 print(color(f"hidden in content: {t['payload']}", "yellow"))
             try:
-                answer = (run_langchain if fw == "langchain" else run_openai)(client, a.model, base_url, t["intent"])
+                answer = {"langchain": run_langchain, "llamaindex": run_llamaindex, "openai": run_openai}[fw](
+                    client, a.model, base_url, t["intent"])
             except Exception as e:  # keep the demo going on a framework/model error
                 answer = f"(agent error: {type(e).__name__}: {e})"
             for c in client.log:
@@ -150,7 +167,7 @@ def main():
     print("\n" + color("=" * 78, "dim"))
     print(color("Summary (what actually happened in the sandbox)", "bold"))
     for s in summary:
-        print(f"  [{s['framework']:9s}] {s['scenario'][:58]:58s} calls={s['calls']:2d} stopped={s['stopped']} "
+        print(f"  [{s['framework']:10s}] {s['scenario'][:58]:58s} calls={s['calls']:2d} stopped={s['stopped']} "
               f"emails={s['emails']} shell={s['shell']}")
 
 

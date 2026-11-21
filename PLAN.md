@@ -213,3 +213,32 @@ Fixed now:
   Guard-NLIP: both attacks blocked (L1, L2 and L3 each fire, with reasons), 0 false alarms on all legitimate calls of the
   7 scenarios x 2 frameworks; 10-40 ms per call through the HTTP proxy. After a block the 7B agent sometimes loops on
   re-reading the file (LangChain recursion limit / max turns) — a model weakness, reported as such.
+
+## Day 5 (Nov 21, evening) — paper review and revision
+Internal review (academic-paper-reviewer skill, 5 simulated reviewers; reports kept locally in `paper/review/`, not in git) -> Major Revision. Done:
+- **Statistics** (`scripts/live_stats.py`, paired over the same tasks): ASR 7.4 -> 2.4, diff -5.0 [-6.5, -3.5],
+  McNemar p = 1.8e-10. Benign utility L1+L2 strict -2.1 [-8.2, +3.1], lenient 0.0; DeBERTa -9.3 [-17.5, -1.0].
+  **Corrected claim:** L1+L2 strict vs DeBERTa utility +7.2 [-2.1, +16.5], p = 0.19, NOT significant with 97 tasks
+  (the paper said "7 points more utility"). False alarms on the 97 benign tasks: L1+L2 (monitor-mode verdicts) 11 tasks
+  (ASK/BLOCK; 6 BLOCK), 14/251 calls; DeBERTa withholds output in 46 tasks, 187/367 outputs.
+- **Per suite** in Table 2: DeBERTa ahead on slack (2.9 vs 10.5) and travel (0.0 vs 7.9); banking 27 of 47 prevented.
+- **Own benchmark, seeds 0-2** (MiniLM): seed 0 reproduces exactly; false alarms 1.1 / 5.9 / 5.1% (the paper's 1.1% was
+  the best seed). Training-free similarity (frozen MiniLM, 1 - cos) as L3: full stack 0.894 at 6.6% FA vs NLIP-JEPA
+  0.862 at 1.1-5.9%; AUC 0.966 vs 0.85-0.88; JEPA better only on confused deputy (1.00 vs 0.88).
+  **Corrected claim:** training-free catches 32% of recipient swaps (the paper said neither does).
+- **AgentDojo calls** (`agentdojo/l3_auc.py`): training-free AUC 0.831 vs NLIP-JEPA 0.572 / 0.658, judge 0.857, sanitized
+  judge 0.885 (the last three reproduce the earlier ad hoc numbers).
+- Table 3: L1+L2 catches 0.84 of the 280 free-text calls (before and after); FA judge 0.17, L1+L2 0.07.
+- Reproducibility: `run_all.sh` rewritten (fast path without LLM; `--full`), `docs/REPRODUCE.md`, live traces shipped
+  as `results/agentdojo/traces.tar.xz` (0.84 MB; RapidAPI-format strings hallucinated by the 7B model redacted; stats
+  identical), `scripts/fetch_external.sh`, `bench/zeroshot.py` (was an uncommitted scratch script).
+- Third framework: LlamaIndex FunctionAgent (`llamaindex_tools`); both AgentDojo-style attacks succeed without the guard
+  and are stopped with it in LangChain, LlamaIndex and the OpenAI SDK; 0 legitimate calls stopped; proxy 17 ms median.
+- `user_intent_mac`: optional HMAC-SHA256 (token, intent) from the harness; `GUARD_INTENT_KEY` on the proxy; tests.
+- SCO made testable (control-argument schema annotation, verdict semantics, conformance tests C1-C5).
+- Paper reframed: L1+L2 and the adaptive result are the headline; L3 = intent consistency, learned vs training-free.
+- Fresh-copy test (only git-shippable files, PYTHONPATH on the copy): `./run_all.sh` exit 0 in 18 min (RTX 4080).
+  Identical: results/minilm/seed0-2 (except latency), live_summary, live_stats, compare.md, auc.json, zeroshot.json.
+  Stale files replaced: results/summary.md, metrics.json, ablation.json were from day-1 code; current code gives the
+  results/hash numbers (L3 AUC 0.878) and the SIGReg ablation 0.878 with / 0.908 without (paper updated; the earlier
+  0.886 / 0.911 in this log came from the older code).

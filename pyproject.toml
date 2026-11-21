@@ -22,8 +22,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 # AgentDojo experiments (benchmark v1.2.1), pretrained NLIP-JEPA encoder, LLM judge
-agentdojo = ["agentdojo==0.1.35", "sentence-transformers>=3", "transformers>=4.45", "openai>=1.40"]
-frameworks = ["langchain>=1.0", "langchain-openai>=1.0", "openai>=1.40", "sentence-transformers>=3"]
+agentdojo = ["agentdojo==0.1.35", "sentence-transformers>=3", "transformers>=4.45", "openai>=1.40", "matplotlib>=3.8"]
+frameworks = ["langchain>=1.0", "langchain-openai>=1.0", "llama-index-core>=0.12", "llama-index-llms-openai-like>=0.3",
+              "openai>=1.40", "sentence-transformers>=3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

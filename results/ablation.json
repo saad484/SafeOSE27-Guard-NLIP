@@ -1,46 +1,47 @@
 {
+ "encoder": "hash",
  "NLIP-JEPA (pred + SIGReg + tool head)": [
   {
-   "auc": 0.88625,
-   "detect_at_calibrated": 0.7518518518518519,
-   "fpr_at_calibrated": 0.06375,
-   "detect_at_fpr1_oracle": 0.6388888888888888,
-   "eff_rank_tgt": 27.37845230102539,
-   "eff_rank_ctx": 44.695247650146484,
-   "std_tgt": 0.893134593963623
+   "auc": 0.8779565972222222,
+   "detect_at_calibrated": 0.7564814814814815,
+   "fpr_at_calibrated": 0.065,
+   "detect_at_fpr1_oracle": 0.5981481481481481,
+   "eff_rank_tgt": 27.918684005737305,
+   "eff_rank_ctx": 44.50297546386719,
+   "std_tgt": 0.8911035656929016
   }
  ],
  "pred + SIGReg (no tool head)": [
   {
-   "auc": 0.7737239583333333,
-   "detect_at_calibrated": 0.28703703703703703,
-   "fpr_at_calibrated": 0.014375,
-   "detect_at_fpr1_oracle": 0.2388888888888889,
-   "eff_rank_tgt": 28.221256256103516,
-   "eff_rank_ctx": 45.92759704589844,
-   "std_tgt": 0.8869526386260986
+   "auc": 0.7655729166666667,
+   "detect_at_calibrated": 0.33425925925925926,
+   "fpr_at_calibrated": 0.033125,
+   "detect_at_fpr1_oracle": 0.2351851851851852,
+   "eff_rank_tgt": 28.20383644104004,
+   "eff_rank_ctx": 45.92551803588867,
+   "std_tgt": 0.8868752717971802
   }
  ],
  "pred + tool head (no SIGReg)": [
   {
-   "auc": 0.9109207175925926,
-   "detect_at_calibrated": 0.7351851851851852,
-   "fpr_at_calibrated": 0.065625,
-   "detect_at_fpr1_oracle": 0.6370370370370371,
-   "eff_rank_tgt": 45.31241226196289,
-   "eff_rank_ctx": 6.234665870666504,
-   "std_tgt": 0.004760242998600006
+   "auc": 0.9081284722222223,
+   "detect_at_calibrated": 0.7046296296296296,
+   "fpr_at_calibrated": 0.015,
+   "detect_at_fpr1_oracle": 0.6851851851851852,
+   "eff_rank_tgt": 45.45864486694336,
+   "eff_rank_ctx": 6.206302642822266,
+   "std_tgt": 0.004555254243314266
   }
  ],
  "pred only (no SIGReg, no tool head)": [
   {
-   "auc": 0.8840839120370371,
-   "detect_at_calibrated": 0.3712962962962963,
-   "fpr_at_calibrated": 0.0025,
-   "detect_at_fpr1_oracle": 0.4009259259259259,
-   "eff_rank_tgt": 39.78126525878906,
-   "eff_rank_ctx": 47.323184967041016,
-   "std_tgt": 0.006660566199570894
+   "auc": 0.856365162037037,
+   "detect_at_calibrated": 0.3592592592592593,
+   "fpr_at_calibrated": 0.00125,
+   "detect_at_fpr1_oracle": 0.3731481481481482,
+   "eff_rank_tgt": 41.74944305419922,
+   "eff_rank_ctx": 47.922176361083984,
+   "std_tgt": 0.00598974758759141
   }
  ]
 }

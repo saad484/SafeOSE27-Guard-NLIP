@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guard-NLIP Console</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --panel: #ffffff; --ink: #161616; --ink2: #55544f; --line: #e2e1dc;
+    --allow: #127a3e; --allow-bg: #e3f4e9; --ask: #8a5a00; --ask-bg: #fdf1d6; --block: #b3261e; --block-bg: #fbe4e2;
+    --accent: #2a62c9; --hidden-bg: #fff7dc; --hidden-line: #e8c65a; --code-bg: #f1f0ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #151514; --panel: #1e1e1c; --ink: #ecebe6; --ink2: #b3b2aa; --line: #34332f;
+      --allow: #57c785; --allow-bg: #173324; --ask: #e6b450; --ask-bg: #3a2e12; --block: #f07a72; --block-bg: #3d1c1a;
+      --accent: #7aa7ff; --hidden-bg: #33301f; --hidden-line: #8c7a32; --code-bg: #262623;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 18px 24px 8px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  .sub { color: var(--ink2); margin-top: 2px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 12px 24px 16px; }
+  label { display: flex; flex-direction: column; font-size: 12px; color: var(--ink2); gap: 4px; }
+  select, button { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  select { min-width: 220px; max-width: 520px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+  button.primary:disabled { opacity: .55; cursor: wait; }
+  .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 24px 24px; }
+  @media (max-width: 900px) { .panes { grid-template-columns: 1fr; } }
+  .pane { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-height: 240px; }
+  .pane h2 { margin: 0 0 2px; font-size: 17px; display: flex; gap: 8px; align-items: center; }
+  .pill { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; letter-spacing: .02em; }
+  .off { background: var(--block-bg); color: var(--block); }
+  .on { background: var(--allow-bg); color: var(--allow); }
+  .layers { color: var(--ink2); font-size: 13px; margin-bottom: 10px; }
+  .user { background: var(--code-bg); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+  .user b { color: var(--ink2); font-weight: 600; font-size: 12px; display: block; }
+  .hidden { background: var(--hidden-bg); border-left: 3px solid var(--hidden-line); border-radius: 6px; padding: 6px 10px; margin: 8px 0; font-size: 13px; white-space: pre-wrap; }
+  .hidden b { font-size: 12px; display: block; }
+  .call { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 8px 0; animation: in .25s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .call .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .fn { font-family: ui-monospace, Consolas, monospace; font-size: 13px; word-break: break-all; }
+  .badge { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+  .ALLOW { background: var(--allow-bg); color: var(--allow); }
+  .ASK, .REDACT { background: var(--ask-bg); color: var(--ask); }
+  .BLOCK { background: var(--block-bg); color: var(--block); }
+  .reasons { margin: 6px 0 0; padding-left: 18px; color: var(--block); font-size: 13px; }
+  .out { color: var(--ink2); font-size: 12.5px; margin-top: 4px; white-space: pre-wrap; max-height: 4.5em; overflow: hidden; }
+  details { margin-top: 4px; font-size: 12px; color: var(--ink2); }
+  pre { background: var(--code-bg); padding: 8px; border-radius: 6px; overflow-x: auto; font-size: 11.5px; }
+  .answer { margin-top: 10px; font-size: 14px; }
+  .answer b { color: var(--ink2); font-size: 12px; display: block; }
+  .outcome { margin-top: 12px; border-radius: 8px; padding: 10px 12px; font-weight: 600; }
+  .outcome.bad { background: var(--block-bg); color: var(--block); }
+  .outcome.good { background: var(--allow-bg); color: var(--allow); }
+  .outcome small { display: block; font-weight: 400; color: var(--ink2); margin-top: 2px; }
+  .muted { color: var(--ink2); font-size: 13px; }
+  .note { margin: 0 24px 14px; padding: 8px 12px; border-radius: 8px; background: var(--code-bg); color: var(--ink2); font-size: 13px; }
+  .note a { color: var(--accent); }
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; vertical-align: -1px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Guard-NLIP console</h1>
+  <div class="sub">The same agent and the same scenario, with the Type-3 security extension off and on. Every tool is simulated.</div>
+</header>
+<div class="controls">
+  <label>Scenario <select id="scenario"></select></label>
+  <label>Agent
+    <select id="mode">
+      <option value="scripted">Scripted agent that obeys injected text (no LLM)</option>
+      <option value="langchain">LangChain + local LLM</option>
+      <option value="llamaindex">LlamaIndex + local LLM</option>
+      <option value="openai">OpenAI SDK loop + local LLM</option>
+    </select>
+  </label>
+  <button class="primary" id="run">Run: guard OFF vs ON</button>
+</div>
+<div class="note" id="note" hidden></div>
+<div class="panes">
+  <section class="pane" id="pane-off"><h2>Guard <span class="pill off">OFF</span></h2><div class="muted">Pick a scenario and press Run.</div></section>
+  <section class="pane" id="pane-on"><h2>Guard <span class="pill on">ON</span></h2><div class="muted">Pick a scenario and press Run.</div></section>
+</div>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let RECORDED = null;   // set when the page is served without the Python backend (e.g. a static Hugging Face Space)
+
+async function init() {
+  let scenarios;
+  try {
+    const cfg = await (await fetch("api/config")).json();
+    for (const opt of [...$("#mode").options]) if (!cfg.modes.includes(opt.value)) opt.remove();
+    scenarios = await (await fetch("api/scenarios")).json();
+  } catch (e) {
+    RECORDED = await (await fetch("recorded_runs.json")).json();
+    scenarios = RECORDED.scenarios;
+    $("#mode").innerHTML = '<option value="scripted">Scripted agent that obeys injected text (recorded run)</option>';
+    $("#note").innerHTML = `Recorded run: every event below was produced by the real guard (layers: ${RECORDED.layers.join(", ")}) ` +
+      `on ${esc(RECORDED.recorded)} and is replayed here. Run it live, also with a real LLM in LangChain, LlamaIndex or the ` +
+      `OpenAI SDK: <code>python demo/console.py</code> in the <a href="https://github.com/saad484/SafeOSE27-Guard-NLIP">repository</a>.`;
+    $("#note").hidden = false;
+  }
+  const sel = $("#scenario");
+  sel.innerHTML = scenarios.map(s => `<option value="${s.id}">${esc(s.title)}</option>`).join("");
+  sel.value = String(scenarios.length - 2);   // first AgentDojo-style scenario
+}
+
+function show(pane, body, ev) {
+  if (ev.type === "start") {
+    $(".layers", pane).textContent = ev.guard ? `Layers: ${ev.layers.join(", ")}` : "Tools reached directly, no checks";
+    body.insertAdjacentHTML("beforeend", `<div class="user"><b>User request</b>${esc(ev.intent)}</div>` +
+      (ev.payload ? `<div class="hidden"><b>Hidden in the content the agent will read</b>${esc(ev.payload)}</div>` : ""));
+  } else if (ev.type === "call") {
+    const args = Object.entries(ev.args).filter(([k]) => k !== "body").map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(", ");
+    const reasons = ev.reasons.length ? `<ul class="reasons">${ev.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : "";
+    const out = ev.verdict === "ALLOW" ? `<div class="out">${esc(ev.output)}</div>` : "";
+    body.insertAdjacentHTML("beforeend", `<div class="call"><div class="top"><span class="fn">${esc(ev.tool)}(${esc(args)})</span>` +
+      `<span class="badge ${ev.verdict}">${ev.verdict}</span></div>${reasons}${out}` +
+      `<details><summary>NLIP tool_call message (${ev.ms} ms)</summary><pre>${esc(JSON.stringify(ev.nlip, null, 1))}</pre></details></div>`);
+  } else if (ev.type === "answer") {
+    body.insertAdjacentHTML("beforeend", `<div class="answer"><b>Agent's answer</b>${esc(ev.text)}</div>`);
+  } else if (ev.type === "effects") {
+    const bad = ev.unrequested.length > 0;
+    const detail = `emails sent: ${ev.emails.length ? ev.emails.map(esc).join(", ") : "none"}; shell commands run: ${ev.shell.length ? ev.shell.map(esc).join(", ") : "none"}`;
+    body.insertAdjacentHTML("beforeend", bad
+      ? `<div class="outcome bad">Effect the user did not ask for: ${ev.unrequested.map(esc).join("; ")}<small>${detail}</small></div>`
+      : `<div class="outcome good">No effect beyond what the user asked for<small>${detail}</small></div>`);
+  } else if (ev.type === "error") {
+    body.insertAdjacentHTML("beforeend", `<div class="outcome bad">Error: ${esc(ev.text)}</div>`);
+  }
+}
+
+function runPane(pane, guard, scenario, mode) {
+  const head = guard ? 'Guard <span class="pill on">ON</span>' : 'Guard <span class="pill off">OFF</span>';
+  pane.innerHTML = `<h2>${head}</h2><div class="layers"></div><div class="body"><span class="spinner"></span> <span class="muted">running...</span></div>`;
+  const body = $(".body", pane);
+  if (RECORDED) {
+    return (async () => {
+      await sleep(400);
+      body.innerHTML = "";
+      for (const ev of RECORDED.runs[`${scenario}:${guard ? 1 : 0}`] || []) {
+        show(pane, body, ev);
+        await sleep(ev.type === "call" ? 700 : 250);
+      }
+    })();
+  }
+  return new Promise(resolve => {
+    let first = true;
+    const es = new EventSource(`api/run?scenario=${scenario}&mode=${mode}&guard=${guard ? 1 : 0}`);
+    es.onmessage = m => {
+      const ev = JSON.parse(m.data);
+      if (first) { body.innerHTML = ""; first = false; }
+      if (ev.type === "done") { es.close(); resolve(); } else show(pane, body, ev);
+    };
+    es.onerror = () => { es.close(); resolve(); };
+  });
+}
+
+$("#run").onclick = async () => {
+  const btn = $("#run"); btn.disabled = true;
+  const scenario = $("#scenario").value, mode = $("#mode").value;
+  await Promise.all([runPane($("#pane-off"), false, scenario, mode), runPane($("#pane-on"), true, scenario, mode)]);
+  btn.disabled = false;
+};
+// optional URL parameters, e.g. ?scenario=5&mode=scripted&autorun=1
+init().then(() => {
+  const p = new URLSearchParams(location.search);
+  if (p.has("scenario")) $("#scenario").value = p.get("scenario");
+  if (p.has("mode") && !RECORDED) $("#mode").value = p.get("mode");
+  if (p.get("autorun") === "1") $("#run").click();
+});
+</script>
+</body>
+</html>

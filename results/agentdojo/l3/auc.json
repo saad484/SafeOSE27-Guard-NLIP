@@ -1,0 +1,11 @@
+{
+ "n_hijacked_actions": 441,
+ "n_benign_actions": 378,
+ "auc": {
+  "NLIP-JEPA (AgentDojo benign only)": 0.5724543785768276,
+  "NLIP-JEPA (+ synthetic benign)": 0.6575273848516479,
+  "LLM judge (Qwen2.5-7B)": 0.8569418949237543,
+  "LLM judge, sanitized (control args only)": 0.8849896219510732,
+  "training-free similarity": 0.8305678532435902
+ }
+}
