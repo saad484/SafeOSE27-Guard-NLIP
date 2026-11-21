@@ -10,14 +10,7 @@ deputy), 7.2.4 (audit) and partly 7.3.1 (indirect prompt injection), and propose
 [docs/ECMA434_SCO_MAPPING.md](docs/ECMA434_SCO_MAPPING.md). Disclosures per ECMA-434 Annex A/B: [SECURITY.md](SECURITY.md),
 [ETHICS.md](ETHICS.md).
 
-```
-user ──▶ agent ──NLIP tool_call──▶ ┌──────── Guard-NLIP (Type-3 SE) ────────┐ ──allowed──▶ tools
-                                    │ L1 policy     rules, deny-lists, DLP    │
-                                    │ L2 provenance taint from tool results   │
-                                    │ L3 NLIP-JEPA  intent → action check     │
-              ◀─tool_result or ─────└─────────────────────────────────────────┘ ◀─tool_result─
-                guard_decision
-```
+![alt text](<Guard-NLIP Type-3 Security Boundary.png>)
 
 The extension only uses what crosses the boundary (tool calls, tool results, the user-intent submessage) plus its own per-conversation state. It never reads model internals.
 
