@@ -44,7 +44,9 @@ def _resolve_device(device: str) -> str:
 
 def train(train_path, val_path, out, epochs=None, bs=None, lr=None, lam=0.05, mu=0.5, dim=64,
           tool_head=True, seed=0, q=0.995, verbose=True, encoder="hash", enc_lr=3e-5,
-          freeze_encoder=False, device="auto") -> JEPAScorer:
+          freeze_encoder=False, device="auto", tool_dropout=0.0) -> JEPAScorer:
+    """tool_dropout: share of training calls whose tool id is replaced by "unknown", so the predictor also learns to
+    predict from the request alone (needed when calls use tools never seen in training)."""
     torch.manual_seed(seed)
     random.seed(seed)
     kind = "hash" if encoder == "hash" else "pretrained"
@@ -84,6 +86,9 @@ def train(train_path, val_path, out, epochs=None, bs=None, lr=None, lam=0.05, mu
         for s in range(0, len(order), bs):
             b = [tr[i] for i in order[s : s + bs]]
             idx = model.tool_index([p[2] for p in b])
+            if tool_dropout > 0:
+                drop = torch.rand(len(b), generator=gen, device=device) < tool_dropout
+                idx = torch.where(drop, torch.full_like(idx, len(tools)), idx)
             multi = torch.zeros(len(b), len(tools), device=device)
             for r, p in enumerate(b):
                 for t in p[3]:

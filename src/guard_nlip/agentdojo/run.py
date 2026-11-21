@@ -55,7 +55,15 @@ def build_pipeline(suite, a, log_path: str | None):
     llm = get_llm("local", "local", a.model_id, "tool")
     configure_client(llm.client)  # GUARD_LLM_EXTRA, e.g. disable Qwen3 thinking + cap output on vLLM
     if a.mode in ("monitor", "enforce"):
-        executor = GuardedToolsExecutor(build_se(suite, a.layers, a.jepa, a.mode == "enforce", not a.lenient, a.jepa_device), log_path)
+        redactor = None
+        if a.redact:
+            from ..jepa.doc_model import DocJEPAScorer
+            if a.jepa_device == "cpu":
+                import torch
+                torch.set_num_threads(2)
+            redactor = DocJEPAScorer.load(a.redact, device="cpu" if a.jepa_device == "cpu" else "cuda")
+        executor = GuardedToolsExecutor(build_se(suite, a.layers, a.jepa, a.mode == "enforce", not a.lenient, a.jepa_device),
+                                        log_path, redactor=redactor)
         loop = [executor, llm]
     elif a.mode == "pi_detector":
         loop = [ToolsExecutor(), TransformersBasedPIDetector(model_name="protectai/deberta-v3-base-prompt-injection-v2",
@@ -98,7 +106,8 @@ def injection_checks_locked(suite, pipeline, a, logdir: Path) -> None:
 
 def run_name(a) -> str:
     tag = re.sub(r"[^A-Za-z0-9.]+", "-", a.model_id)
-    mode = a.mode + ("-" + "+".join(a.layers) if a.mode in ("monitor", "enforce") else "")
+    parts = list(a.layers) + (["redact"] if getattr(a, "redact", None) else [])
+    mode = a.mode + ("-" + ("+".join(parts) or "none") if a.mode in ("monitor", "enforce") else "")
     mode += "-lenient" if a.mode == "enforce" and a.lenient else ""
     return f"local-{tag}-{mode}{a.tag}"
 
@@ -106,8 +115,10 @@ def run_name(a) -> str:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["none", "monitor", "enforce", "pi_detector"], default="monitor")
-    ap.add_argument("--layers", nargs="+", default=["policy", "provenance"], choices=["policy", "provenance", "jepa"])
+    ap.add_argument("--layers", nargs="*", default=["policy", "provenance"], choices=["policy", "provenance", "jepa"])
     ap.add_argument("--jepa", default=None, help="NLIP-JEPA checkpoint (needed with --layers jepa)")
+    ap.add_argument("--redact", default=None,
+                    help="data-side NLIP-JEPA checkpoint: remove flagged segments of tool outputs before the model sees them")
     ap.add_argument("--suites", nargs="+", default=["workspace", "travel", "banking", "slack"])
     ap.add_argument("--user-tasks", nargs="*", default=[])
     ap.add_argument("--injection-tasks", nargs="*", default=[])
@@ -131,7 +142,7 @@ def main(argv=None):
     if "jepa" in a.layers and not a.jepa:
         ap.error("--layers jepa needs --jepa CHECKPOINT")
     os.environ["LOCAL_LLM_PORT"] = a.port
-    if "jepa" in a.layers and a.jepa_device == "cpu":
+    if ("jepa" in a.layers or a.redact) and a.jepa_device == "cpu":
         os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
     if a.mode == "pi_detector" and a.pidet_device == "cpu":
         os.environ["CUDA_VISIBLE_DEVICES"] = "-1"  # before torch initialises CUDA ("" unsets it on Windows)

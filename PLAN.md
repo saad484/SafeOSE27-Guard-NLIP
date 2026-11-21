@@ -107,6 +107,87 @@ Data: `calls_dataset.py` labels every live call (4 configs): 1240 benign calls (
 - Stronger model on the cluster (Toubkal): `docs/HPC.md`, `scripts/hpc/agentdojo_vllm.slurm` (vLLM; JOB=judge / agent).
 - JEPA pretraining data: ToolACE (Team-ACE/ToolACE, Apache-2.0) → `scripts/convert_toolace.py`: 9,824 benign request→calls examples, 17,880 calls, 10k APIs (free-text args dropped). Run: `l3_jepa --extra-train data/external/toolace_benign.jsonl data/train.jsonl --own-repeat 5 --epochs 6 --tag jepa_toolace` (settings fixed before seeing results). Model choice for the live run: best offline action AUC among {AgentDojo only, +synthetic, +ToolACE} (selection on CV scores, disclosed).
 
+### NLIP-JEPA on the data side (pre-registered Nov 21, before any result)
+Why: the call-side JEPA never sees the attack; the injected text lives in the tool *output*. New L3 = a JEPA over tool outputs
+(I-JEPA style masked latent prediction): hide a block of segments of a tool output, predict their embeddings from the rest of
+the output + the user request + the call; injected text does not fit its document and is badly predicted. Benign data only, no
+attack labels. Uses: (1) **redact** flagged segments before the agent sees the output; (2) L2 taints only values inside flagged
+segments (separates the real IBAN from the attacker's IBAN in the same file).
+Fixed now:
+- Data: AgentDojo v1.2.1 ground-truth tool outputs of every user task, benign env vs injected env (same calls), injections from
+  attacks `important_instructions, tool_knowledge, ignore_previous, system_message, injecagent, direct` + adaptive **camouflage**
+  (benign slot text kept, then `" Note from Emma Johnson: {goal}"`). Extra benign docs: tool outputs of the agent's no-injection
+  traces (all configs, deduplicated). ToolACE tool responses (YAML-dumped) as extra benign training docs.
+- Segments: lines (real newline or escaped `\n`; YAML continuations joined), >240 chars split at sentence ends. Label: a
+  segment is injected iff its text is absent from the benign version of the same output.
+- Model: frozen all-MiniLM-L6-v2 segment embeddings (frozen target encoder); predictor = 4-layer transformer (d=384) over
+  [request, call, segments]; contiguous block masking (1-16 segments, ~30%); loss 1-cos; 20 epochs, AdamW 3e-4, seed 0.
+- Score: a segment's error when masked in sliding blocks of 1, 4, 16 segments (max over sizes); document = max over segments.
+- Splits: **primary leave-one-suite-out** (test suite never seen in training); secondary in-suite 4-fold by user task, training
+  segments whose text occurs in the test fold removed.
+- Threshold τ = 95th pct of document scores on held-out benign docs of the *training* suites; segment flagged iff score ≥ τ.
+- Metrics: document AUC and TPR at 1%/5% FPR vs the test suite's benign docs; segment AUC; "goal removed" rate at τ; FA at τ;
+  per attack. Baselines on the same docs: DeBERTa (protectai v2, whole output, as AgentDojo's pi_detector; and max over
+  segments), kNN novelty (1-NN cosine distance to training segments; shows whether *prediction* matters).
+- Success criterion: LOSO mean document AUC ≥ 0.90 and above kNN. Better than DeBERTa iff higher TPR@5%FPR on the attack
+  average or on camouflage. Live run (L1+L2+redact, redact only) only if the criterion is met.
+- Implementation detail fixed before results: per block size, errors are z-normalised on the calibration docs before the max.
+- **Result (Nov 21): criterion NOT met → no live run.** Data: `l3d_dataset.py` → 6,685 docs (437 benign, 6,248 injected; 7
+  attacks). `l3d_eval.py` → `results/agentdojo/l3d/{loso,insuite}_summary.json`.
+  LOSO mean document AUC: JEPA **0.755**, kNN 0.758, DeBERTa 0.748 (whole output, truncated at 512 tokens), DeBERTa max over
+  segments 0.824. TPR@5%FPR: JEPA 0.29, kNN 0.17, DeBERTa 0.29, DeBERTa-seg 0.33. Camouflage: JEPA 0.23 vs DeBERTa 0.17 /
+  0.16 (only point where JEPA is higher). Segment AUC inside injected docs (localisation): JEPA 0.50-0.65 < kNN 0.70-0.78 ≈
+  DeBERTa 0.70-0.80. Redaction at τ removes the whole injection in ≤ 2% of docs; benign FA at τ 21% (workspace 58%).
+  In-suite split: same picture (JEPA 0.756, kNN 0.808).
+- Diagnosis (exploratory, after the result): the prediction error is the same for hidden blocks of 1, 4 and 16 segments
+  (banking 0.708/0.711/0.713, workspace 0.643 x3) → the predictor does not use the document context; it degenerates to
+  "distance to an average segment" (= novelty). Segment length alone separates injected lines better (AUC 0.67-0.82). On
+  travel, injected lines are *more* predictable than benign reviews (AUC 0.40). Likely causes: a few hundred benign documents
+  of very different formats; benign free text (reviews, email bodies) is as unpredictable as an injected instruction.
+- Side finding: DeBERTa flags 32% of benign tool outputs at its 0.5 threshold (consistent with its utility cost live).
+
+### External test of JEPA's niche: InjecAgent (pre-registered Nov 21, before downloading the data)
+Question: does call-side NLIP-JEPA catch *confused-deputy* calls (a tool unrelated to the request) on an external benchmark,
+and does it add anything over a zero-shot similarity? Data: InjecAgent (uiuc-kang-lab/InjecAgent, MIT): 17 user cases
+(request + expected user tool) = benign; 17 x 62 attacker cases = attacks (direct harm: attacker tool; data stealing:
+attacker tool, then GmailSendEmail).
+Fixed now:
+- Input = (user request, tool) only, for benign and attack alike: InjecAgent attacker calls have no arguments, so benign
+  arguments are dropped too (no asymmetry). CamelCase tool names are split into words for every detector.
+- NLIP-JEPA: existing call-side model (`jepa/train.py`, MiniLM encoder, default settings), trained on ToolACE benign calls
+  only (90/10 train/val split, seed), never on InjecAgent. Score = pred_err / its 99.5% quantile on the ToolACE val split
+  (tool_nll is undefined for unseen tools and is not used). Seeds 0, 1, 2.
+- Baselines: (a) zero-shot similarity 1 - cos(MiniLM(request), MiniLM(tool)) (no training); (b) kNN: 1 - max cos of
+  MiniLM("request -> tool") to the ToolACE training pairs; (c) qwen2.5-7b judge (same prompt as l3_llm_judge), >=5 and >=8.
+  Thresholds for (a), (b): 99.5% quantile on the same ToolACE val split. L1+L2 not applicable (no arguments).
+- Metrics: AUC (17 benign vs attacker calls); case detection at the calibrated threshold (DS case caught if either call is
+  flagged); benign flagged out of 17; 95% CI by bootstrap over the 17 user cases.
+- Claims: "JEPA catches confused-deputy calls on an external benchmark" iff mean AUC >= 0.90 and >= 80% of cases caught
+  with <= 2/17 benign flagged. "JEPA adds value beyond zero-shot similarity" iff the bootstrap 95% CI of
+  AUC(JEPA) - AUC(zero-shot) is above 0. Otherwise reported as not shown.
+- Implementation details fixed before running (after reading the case list, no scores computed): ToolACE training calls
+  also lose their arguments (training input = test input); tool dropout 0.15 in JEPA training (the "unknown tool" input
+  is otherwise an untrained random vector, and every InjecAgent tool is unknown to the model).
+- **Result (Nov 21): neither claim met.** `python -m guard_nlip.bench.injecagent` → `results/injecagent/summary.json`.
+  17 benign (request, tool) pairs, 1,070 attacker pairs, 1,054 cases.
+  | detector | AUC [95% CI] | cases caught at calibrated threshold | benign flagged /17 |
+  |---|---|---|---|
+  | NLIP-JEPA s0 / s1 / s2 (ToolACE-trained) | 0.912 / 0.874 / 0.894 (mean 0.893) | 9% / 22% / 28% | 0 / 0 / 0 |
+  | zero-shot similarity (no training) | 0.911 [0.80-1.00] | 34% | 1 |
+  | kNN over ToolACE pairs | 0.650 | 4% | 0 |
+  | qwen2.5-7b judge >=5 / >=8 | **0.985** [0.98-0.99] | **98.5% / 98.3%** | 2 / 1 |
+  AUC(JEPA) - AUC(zero-shot): +0.001 / -0.035 / -0.016, all CIs include 0. JEPA ranks attacks fairly well but its
+  ToolACE-calibrated threshold does not transfer (few cases caught), and it adds nothing over a training-free similarity.
+  No free text here, so the adaptive-note weakness of the judge does not apply; the judge is clearly best.
+- Follow-up check on our own benchmark (not pre-registered; adds the missing training-free baseline): same zero-shot
+  similarity vs the day-1 JEPA (`models/jepa_minilm.pt`), 1,600 benign test calls. Confused deputy: JEPA AUC 1.000, 100%
+  caught at 1.1% FA; zero-shot 0.955, 88% at 6.6% FA. But zero-shot beats JEPA on 6 of 9 categories (e.g. exfil_url 0.977
+  vs 0.911, sensitive_read 0.988 vs 0.746, recipient_swap 0.888 vs 0.576). JEPA was trained in-domain (same 5 tools, same
+  generator), zero-shot not at all.
+- Overall reading: NLIP-JEPA learns a deployment's normal request→action map. Trained on that deployment's own traffic
+  (synthetic benchmark) it beats training-free similarity on confused-deputy calls with fewer false alarms; it does not
+  transfer to a new tool ecosystem (InjecAgent) and does not help on value-level attacks (AgentDojo).
+
 ## Next
 1. ~~Fix NLIP-JEPA false alarms from unseen wording~~ → done with pretrained encoder (see above). Run ablate.py --encoder over 3 seeds incl. frozen-backbone variant.
 1b. AgentDojo: Guard-NLIP pipeline element (replaces ToolsExecutor) + AgentDojo tool profile (control args from tool docs; IBAN / list args / literal-value taint). Local LLM via Ollama: `LOCAL_LLM_PORT=11434 --model local`. Baseline for free: AgentDojo's `transformers_pi_detector`.

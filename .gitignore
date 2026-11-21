@@ -19,3 +19,8 @@ results/_invalid_ctx4096/
 results/agentdojo/smoke/
 # keep the labelled live-call dataset (needed to re-run the L3 / judge comparison)
 !results/agentdojo/l3/calls.jsonl
+results/injecagent/work/
+results/agentdojo/l3d/models/
+results/agentdojo/l3d/docs.jsonl
+results/agentdojo/l3d/*_scores.jsonl
+results/agentdojo/l3d/deberta_scores.json

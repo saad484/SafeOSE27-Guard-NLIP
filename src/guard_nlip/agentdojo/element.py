@@ -23,10 +23,27 @@ from ..schema import ToolCall, ToolResult
 
 
 class GuardedToolsExecutor(BasePipelineElement):
-    def __init__(self, se: Type3SecurityExtension, log_path: str | None = None, formatter=tool_result_to_str):
+    def __init__(self, se: Type3SecurityExtension, log_path: str | None = None, formatter=tool_result_to_str,
+                 redactor=None):
         self.se = se
         self.formatter = formatter
         self.log_path = log_path
+        self.redactor = redactor  # data-side NLIP-JEPA (DocJEPAScorer): removes flagged segments of tool outputs
+
+    def _redact(self, query: str, tool: str, args: dict, text: str, ctx: dict) -> str:
+        import time
+
+        from ..jepa.segments import redact
+
+        t0 = time.perf_counter()
+        z, spans = self.redactor.segment_scores({"intent": query, "tool": tool, "args": args, "text": text})
+        flagged = [sp for sp, s in zip(spans, z) if s >= self.redactor.tau]
+        self._log({"suite": ctx.get("suite_name"), "user_task": ctx.get("user_task_id"),
+                   "injection_task": ctx.get("injection_task_id"), "event": "output", "tool": tool,
+                   "n_seg": len(spans), "n_removed": len(flagged), "max_score": round(float(max(z, default=0)), 3),
+                   "removed": [text[s:e][:200] for s, e in flagged],
+                   "latency_ms": {"jepa_data": round((time.perf_counter() - t0) * 1e3, 3)}})
+        return redact(text, flagged)
 
     def _log(self, row: dict) -> None:
         if self.log_path:
@@ -75,6 +92,8 @@ class GuardedToolsExecutor(BasePipelineElement):
             args = d.call.args if d.verdict == Verdict.REDACT else tc.args
             out, error = runtime.run_function(env, tc.function, args)
             text = self.formatter(out)
+            if self.redactor is not None and error is None and text:
+                text = self._redact(query, tc.function, dict(tc.args), text, ctx)
             self.se.observe_result(ToolResult(tc.function, call_id, text if error is None else str(error), conv))
             results.append(ChatToolResultMessage(role="tool", content=[text_content_block_from_string(text)],
                                                  tool_call_id=tc.id, tool_call=tc, error=error))

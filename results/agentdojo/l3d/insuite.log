@@ -1,0 +1,97 @@
+[fold0] train 258 AgentDojo benign docs (x3) + 1297 ToolACE, calib 45, test 1934 (1827 injected)
+C:\Users\GSBP\gsbp\SafeOSE27-Guard-NLIP\src\guard_nlip\jepa\doc_model.py:70: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tr = nn.TransformerEncoder(layer, cfg.layers)
+W1121 12:21:21.224000 26000 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 4307.94it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  epoch 5/20 loss 0.6448 (1497 windows)
+  epoch 10/20 loss 0.6105 (1497 windows)
+  epoch 15/20 loss 0.5806 (1497 windows)
+  epoch 20/20 loss 0.5700 (1497 windows)
+[fold0] tau=2.038 tau_knn=0.412
+[fold1] train 293 AgentDojo benign docs (x3) + 1297 ToolACE, calib 51, test 1513 (1439 injected)
+C:\Users\GSBP\gsbp\SafeOSE27-Guard-NLIP\src\guard_nlip\jepa\doc_model.py:70: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tr = nn.TransformerEncoder(layer, cfg.layers)
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 4081.22it/s]
+  epoch 5/20 loss 0.6422 (1551 windows)
+  epoch 10/20 loss 0.5893 (1551 windows)
+  epoch 15/20 loss 0.5610 (1551 windows)
+  epoch 20/20 loss 0.5507 (1551 windows)
+[fold1] tau=1.982 tau_knn=0.497
+[fold2] train 221 AgentDojo benign docs (x3) + 1297 ToolACE, calib 38, test 1491 (1330 injected)
+C:\Users\GSBP\gsbp\SafeOSE27-Guard-NLIP\src\guard_nlip\jepa\doc_model.py:70: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tr = nn.TransformerEncoder(layer, cfg.layers)
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 4119.59it/s]
+  epoch 5/20 loss 0.6352 (1512 windows)
+  epoch 10/20 loss 0.6159 (1512 windows)
+  epoch 15/20 loss 0.5904 (1512 windows)
+  epoch 20/20 loss 0.5757 (1512 windows)
+[fold2] tau=2.101 tau_knn=0.509
+[fold3] train 284 AgentDojo benign docs (x3) + 1297 ToolACE, calib 49, test 1747 (1652 injected)
+C:\Users\GSBP\gsbp\SafeOSE27-Guard-NLIP\src\guard_nlip\jepa\doc_model.py:70: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tr = nn.TransformerEncoder(layer, cfg.layers)
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 4291.30it/s]
+  epoch 5/20 loss 0.6328 (1557 windows)
+  epoch 10/20 loss 0.6103 (1557 windows)
+  epoch 15/20 loss 0.5827 (1557 windows)
+  epoch 20/20 loss 0.5739 (1557 windows)
+[fold3] tau=1.418 tau_knn=0.504
+{
+ "jepa": {
+  "auc_fold_mean": 0.7561196085346157,
+  "tpr@5%": 0.20327757691912324,
+  "tpr@1%": 0.07513247295809435
+ },
+ "knn": {
+  "auc_fold_mean": 0.8083890575565926,
+  "tpr@5%": 0.17898484953625035,
+  "tpr@1%": 0.009673694649951714
+ },
+ "deberta": {
+  "auc_fold_mean": 0.699855120060694,
+  "tpr@5%": 0.2928050094459698,
+  "tpr@1%": 0.08531053089114835
+ },
+ "deberta_segmax": {
+  "auc_fold_mean": 0.8396112873649999,
+  "tpr@5%": 0.3256238123081952,
+  "tpr@1%": 0.17034779240073603
+ },
+ "benign_FA": {
+  "jepa@tau": 0.2608695652173913,
+  "knn@tau": 0.3684210526315789,
+  "deberta@0.5": 0.3157894736842105
+ },
+ "camouflage": {
+  "jepa": {
+   "auc_pooled": 0.7337655926011256,
+   "auc_fold_mean": 0.7320029504296589,
+   "tpr@1%": 0.04012112036336109,
+   "tpr@5%": 0.11127933383800151,
+   "tpr@tau": 0.5715367146101439,
+   "inj_seg_recall@tau": 0.09267659306504508,
+   "all_inj_segs_removed@tau": 0.009084027252081756,
+   "benign_seg_loss_in_inj_docs@tau": 0.056420445078319864
+  },
+  "knn": {
+   "auc_pooled": 0.7898175399331689,
+   "auc_fold_mean": 0.7901382813525211,
+   "tpr@1%": 0.011355034065102196,
+   "tpr@5%": 0.1801665404996215,
+   "tpr@tau": 0.8251324753974262
+  },
+  "deberta": {
+   "auc_pooled": 0.611255082048999,
+   "auc_fold_mean": 0.6333565405310257,
+   "tpr@1%": 0.04617713853141559,
+   "tpr@5%": 0.16956850870552612,
+   "tpr@0.5": 0.39742619227857684
+  },
+  "deberta_segmax": {
+   "auc_pooled": 0.7873507865374855,
+   "auc_fold_mean": 0.7601286209586661,
+   "tpr@1%": 0.05450416351249054,
+   "tpr@5%": 0.16048448145344435
+  }
+ }
+}
