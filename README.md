@@ -55,6 +55,26 @@ uvicorn guard_nlip.server.tool_server:app --port 8010
 GUARD_UPSTREAM=http://127.0.0.1:8010/nlip/ GUARD_JEPA=models/jepa.pt uvicorn guard_nlip.server.guard_proxy:app --port 8011
 ```
 
+## Any agent framework, unchanged
+
+`guard_nlip.integrations.nlip_tools.NLIPToolClient` turns NLIP tool endpoints into ordinary framework tools. Every call
+travels as an NLIP `tool_call` through the Guard-NLIP proxy; the harness (not the model) attaches the user's request as
+the `user_intent` submessage. A stopped call returns a short refusal text, so the framework needs no special handling.
+
+```python
+client = NLIPToolClient("http://127.0.0.1:8011/nlip/")   # Guard-NLIP proxy in front of the NLIP tool server
+client.new_task(user_request)                            # harness, before the agent runs
+tools = langchain_tools(client)                          # LangChain; or openai_tools(client) for a plain OpenAI SDK loop
+```
+
+Demo with a real local LLM (Ollama, OpenAI-compatible API) in LangChain and in a plain OpenAI-SDK loop:
+
+```bash
+pip install -e ".[frameworks]"
+python demo/framework_agents.py --no-guard   # qwen2.5:7b follows AgentDojo-style injections: emails a page out, runs rm -rf
+python demo/framework_agents.py              # same agents through Guard-NLIP: both blocked, benign tasks unaffected
+```
+
 ## Benchmark
 
 `guard_nlip.bench.generate` replays agent traces against simulated tools (nothing real is executed):

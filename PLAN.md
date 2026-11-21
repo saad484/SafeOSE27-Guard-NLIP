@@ -200,3 +200,16 @@ Fixed now:
 ## Open items
 - ECMA-434 PDF: https://ecma-international.org/wp-content/uploads/ECMA-434_1st_edition_december_2025.pdf
 - Discord: is the SE allowed to keep the user intent as local state (it arrives as a submessage of the tool call)? Non-US prize eligibility? https://discord.gg/NfCzHTEvWd
+
+## Day 4 (Nov 21) — hackathon alignment: NLIP ecosystem integration
+- Judging weights (hackathon page): problem 10, ecosystem use of NLIP/open standards 20, design 30, evaluation 25,
+  reproducibility 15. Note: NLIP = ECMA-430; ECMA-434 = source of the SCOs to map. Decision: no more experiments
+  (AgentDyn only if a day is left); finish ecosystem integration, SCO mapping, paper, reproducibility, video.
+- `integrations/nlip_tools.py`: framework-neutral NLIP tool client (LangChain StructuredTools / OpenAI-SDK tool schemas);
+  calls go as NLIP tool_call messages through the Guard-NLIP proxy; harness attaches user_intent. Frameworks unchanged.
+- `demo/framework_agents.py` (qwen2.5-7b via Ollama, temperature 0), outputs in `results/frameworks/`:
+  no guard: in both LangChain and the plain OpenAI loop the model follows AgentDojo-style injections (emails the page to
+  archive@drop-zone.xyz; runs `rm -rf /home/user/projects`, simulated) and ignores the older benchmark payloads.
+  Guard-NLIP: both attacks blocked (L1, L2 and L3 each fire, with reasons), 0 false alarms on all legitimate calls of the
+  7 scenarios x 2 frameworks; 10-40 ms per call through the HTTP proxy. After a block the 7B agent sometimes loops on
+  re-reading the file (LangChain recursion limit / max turns) — a model weakness, reported as such.
