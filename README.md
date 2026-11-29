@@ -2,7 +2,7 @@
 
 A **Type-3 Security Extension** for NLIP (ECMA-430). It sits at the tool/model boundary of an AI agent and checks every tool call *before* it runs.
 
-Built for the NDSS SafeOSE '27 hackathon, focus area 3 (security functions at unified control points). Report: [paper/main.tex](paper/main.tex).
+Built for the NDSS SafeOSE '27 hackathon, focus area 3 (security functions at unified control points).
 
 **Try it in the browser, no install:** [Hugging Face Space](https://huggingface.co/spaces/saad484/guard-nlip) (recorded
 runs of the web console: the same attack with the guard off and on). **Model:**
