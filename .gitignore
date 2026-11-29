@@ -30,3 +30,12 @@ paper/main.pdf
 paper/guard-nlip-overleaf.zip
 paper/figures/results.png
 paper/review/
+
+# local-only: video, slides, paper build, planning notes (kept out of the public repo)
+/*.mp4
+/*.pptx
+/~$*
+/Guard-NLIP.pdf
+/guard-nlip-overleaf/
+/guard-nlip-overleaf.zip
+/PLAN.md

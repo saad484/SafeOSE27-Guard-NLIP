@@ -17,6 +17,8 @@ dependencies = [
   "torch>=2.2",
   "numpy>=1.26",
   "scikit-learn>=1.4",
+  "huggingface_hub>=0.24",
+  "safetensors>=0.4",
 ]
 
 [project.optional-dependencies]

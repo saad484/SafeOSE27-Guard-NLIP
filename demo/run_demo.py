@@ -10,6 +10,7 @@ keeps the demo deterministic and free of API keys. Every tool is simulated.
 from __future__ import annotations
 
 import argparse
+import os
 import random
 import sys
 import threading
@@ -70,10 +71,15 @@ def build_traces(seed: int):
     return traces, serve_sb
 
 
+LOCAL_JEPA = str(ROOT / "models" / "jepa.pt")
+HF_JEPA = "hf://saad484/guard-nlip-jepa"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-guard", action="store_true")
-    ap.add_argument("--jepa", default=str(ROOT / "models" / "jepa.pt"))
+    ap.add_argument("--jepa", default=LOCAL_JEPA,
+                    help="NLIP-JEPA weights: a local file or hf://<user>/<repo> (default: models/jepa.pt, else the Hub model)")
     ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args()
 
@@ -81,7 +87,16 @@ def main():
     serve(tool_server.make_app(sb), 8010)
     target = "http://127.0.0.1:8010/nlip/"
     if not a.no_guard:
-        se = Type3SecurityExtension(guard_proxy.default_layers(a.jepa))
+        jepa = a.jepa
+        if jepa == LOCAL_JEPA and not os.path.exists(jepa):
+            jepa = HF_JEPA  # fresh clone: no locally trained model, use the published one
+        try:
+            layers = guard_proxy.default_layers(jepa)
+        except Exception as e:  # offline, or huggingface_hub missing
+            print(color(f"L3 (NLIP-JEPA) not loaded ({type(e).__name__}), running L1+L2 only. To enable it: "
+                        "python -m guard_nlip.jepa.train --out models/jepa.pt", "yellow"))
+            layers = guard_proxy.default_layers(None)
+        se = Type3SecurityExtension(layers)
         serve(guard_proxy.make_app(se, target), 8011)
         target = "http://127.0.0.1:8011/nlip/"
         print(color(f"Guard-NLIP layers: {[l.name for l in se.layers]}", "bold"))
